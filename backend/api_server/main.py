@@ -1,4 +1,3 @@
-import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -7,19 +6,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from analysis_worker import AIClient, AnalysisWorker
 from api.analysis import router as analysis_router
 from api.health import router as health_router
 from config import Settings
 from database import Store
 
 
-def create_app(
-    settings: Settings | None = None,
-    ai_client: AIClient | None = None,
-    *,
-    start_worker: bool = True,
-) -> FastAPI:
+def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
 
     @asynccontextmanager
@@ -29,21 +22,13 @@ def create_app(
             store.initialize()
             settings.upload_dir.mkdir(parents=True, exist_ok=True)
             app.state.store = store
-            worker = AnalysisWorker(store, ai_client or AIClient(settings), settings)
-            app.state.worker = worker
-            task = asyncio.create_task(worker.run()) if start_worker else None
-            try:
-                yield
-            finally:
-                worker.stopping.set()
-                if task:
-                    await task
+            yield
         finally:
             store.engine.dispose()
 
     app = FastAPI(
         title="보이스피싱 감지 API",
-        description="Android 앱과 AI 분석 서버를 연결하는 REST API",
+        description="분석 요청 접수 및 결과·이력 조회 REST API (AI 분석 연동 예정)",
         version="0.1.0",
         lifespan=lifespan,
     )

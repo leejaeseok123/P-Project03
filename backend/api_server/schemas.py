@@ -48,14 +48,5 @@ class HistoryResponse(BaseModel):
     offset: int
 
 
-class AIResult(BaseModel):
-    id: UUID
-    risk_level: RiskLevel
-    score: float | None = Field(default=None, ge=0, le=1, allow_inf_nan=False)
-    summary: str = Field(min_length=1)
-    reasons: list[str]
-    details: dict[str, Any]
-
-
 class ErrorResponse(BaseModel):
     error: str

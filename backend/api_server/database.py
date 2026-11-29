@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
@@ -7,12 +7,9 @@ from sqlalchemy import (
     DateTime,
     String,
     Text,
-    and_,
     create_engine,
     func,
-    or_,
     select,
-    update,
 )
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
@@ -36,7 +33,6 @@ class Analysis(Base):
     payload: Mapped[dict] = mapped_column(JSON)
     result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
-    claim_token: Mapped[str | None] = mapped_column(String(36), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime)
 
@@ -121,49 +117,3 @@ class Store:
                 "limit": limit,
                 "offset": offset,
             }
-
-    def claim(self, lease_seconds: float) -> tuple[str, str, dict, str] | None:
-        eligible = or_(
-            Analysis.status == "pending",
-            and_(
-                Analysis.status == "processing",
-                Analysis.updated_at < now() - timedelta(seconds=lease_seconds),
-            ),
-        )
-        with self.sessions.begin() as session:
-            row = session.scalar(
-                select(Analysis).where(eligible).order_by(Analysis.created_at).limit(1)
-            )
-            if row is None:
-                return None
-            token = str(uuid4())
-            # The conditional UPDATE arbitrates competing workers on either supported DB.
-            changed = session.execute(
-                update(Analysis)
-                .where(Analysis.id == row.id, eligible)
-                .values(status="processing", claim_token=token, updated_at=now()),
-                execution_options={"synchronize_session": False},
-            ).rowcount
-            return (row.id, row.type, row.payload, token) if changed else None
-
-    def finish(
-        self, analysis_id: str, token: str, result: dict | None, error: str | None
-    ) -> bool:
-        with self.sessions.begin() as session:
-            changed = session.execute(
-                update(Analysis)
-                .where(
-                    Analysis.id == analysis_id,
-                    Analysis.claim_token == token,
-                    Analysis.status == "processing",
-                )
-                .values(
-                    status="failed" if error else "completed",
-                    result=result,
-                    error=error,
-                    payload={},
-                    claim_token=None,
-                    updated_at=now(),
-                )
-            ).rowcount
-            return bool(changed)
