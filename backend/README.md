@@ -44,8 +44,10 @@ Swagger: http://127.0.0.1:8000/docs
 엔드포인트별 호출 방법과 응답 예시는 [REST API 호출 가이드](api_server/API.md)를 참고하세요.
 
 일반 모드에서는 분석 요청 접수·파일 저장·결과 및 이력 조회를 제공합니다.
-AI 서버 호출과 자동 분석 처리는 아직 없으며, 새 요청은 `pending` 상태로 저장됩니다.
-분석 결과 필드는 null 또는 빈 목록·객체로 반환됩니다. 업로드된 음성은 후속 처리를 위해 보관합니다.
+Set `AI_SERVER_URL` to enable URL/SMS analysis through the AI server.
+Requests return HTTP 202 first; the background task saves the result as `completed` or the error as `failed`.
+Without this setting, new requests stay `pending`. Voice requests still stay `pending` for future processing.
+See [AI server integration](api_server/AI_INTEGRATION.md) for environment setup and end-to-end testing.
 
 기본 DB는 `api_server/storage/backend.db`의 SQLite입니다.
 `api_server/.env`의 `DATABASE_URL`로 PostgreSQL 연결을 지정할 수 있고,
@@ -53,6 +55,5 @@ AI 서버 호출과 자동 분석 처리는 아직 없으며, 새 요청은 `pen
 API 계약은 [docs/SPEC.md](../docs/SPEC.md)를 참고하세요.
 
 ```bash
-cd backend/api_server
-../../.venv/bin/python -m pytest tests -q
+python -m pytest backend/test -q
 ```

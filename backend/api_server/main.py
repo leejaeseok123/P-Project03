@@ -36,7 +36,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title="보이스피싱 감지 API",
-        description="분석 요청 접수 및 결과·이력 조회 REST API (AI 분석 연동 예정)",
+        description="분석 요청 접수 및 결과·이력 조회 REST API (URL·SMS AI 분석 연동)",
         version="0.1.0",
         lifespan=lifespan,
     )

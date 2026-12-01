@@ -6,7 +6,7 @@
 - Swagger UI: <http://localhost:8000/docs>
 - 인증 헤더: 필요 없음
 - 응답 형식: JSON
-- 일반 모드에서는 AI 서버 연동이 없어 신규 분석 요청은 `pending` 상태로 유지됩니다.
+- Set `AI_SERVER_URL` to enable URL/SMS analysis. Without it, new requests remain `pending`.
 - 음성·문자·URL mock 데모는 `--mock true`(피싱), `--mock false`(정상)로 실행합니다.
 
 ## 엔드포인트 목록
@@ -243,7 +243,9 @@ curl http://localhost:8000/api/result/550e8400-e29b-41d4-a716-446655440000
 | created_at | string (ISO 8601) | 요청 생성 시각, UTC |
 | updated_at | string (ISO 8601) | 마지막 갱신 시각, UTC |
 
-일반 모드의 신규 요청은 자동으로 처리되지 않아 `pending`으로 유지되며 분석 결과 필드는 위 예시처럼 비어 있습니다.
+With `AI_SERVER_URL` configured, URL/SMS requests transition from `pending` to `processing`, then `completed` or `failed`.
+Poll this endpoint until a terminal status is returned. Result fields stay empty until analysis completes.
+Without an AI URL, requests remain `pending`. Voice analysis is not connected yet and remains `pending` in regular mode.
 원문 문자·URL과 음성 저장 경로는 조회 응답에 포함되지 않습니다.
 
 ## 6. 분석 이력 조회
