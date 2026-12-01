@@ -1,4 +1,6 @@
+import argparse
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -8,7 +10,7 @@ from starlette.exceptions import HTTPException
 
 from api.analysis import router as analysis_router
 from api.health import router as health_router
-from config import Settings
+from config import BASE_DIR, Settings
 from database import Store
 
 
@@ -22,6 +24,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             store.initialize()
             settings.upload_dir.mkdir(parents=True, exist_ok=True)
             app.state.store = store
+            logging.getLogger("uvicorn.error").info(
+                "Mock mode: %s",
+                "disabled"
+                if settings.mock_mode is None
+                else ("phishing" if settings.mock_mode else "normal"),
+            )
             yield
         finally:
             store.engine.dispose()
@@ -60,3 +68,37 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
 
 app = create_app()
+
+
+def main():
+    parser = argparse.ArgumentParser(description="분석 API 서버 실행")
+    parser.add_argument(
+        "--mock",
+        type=str.lower,
+        choices=("true", "false"),
+        default=None,
+        help="음성·문자·URL mock 결과: true=피싱, false=정상 (생략 시 일반 모드)",
+    )
+    parser.add_argument("--host", default="127.0.0.1", help="서버 바인딩 주소")
+    parser.add_argument("--port", type=int, default=8000, help="서버 포트")
+    parser.add_argument(
+        "--reload", action="store_true", help="코드 변경 시 자동 재시작"
+    )
+    args = parser.parse_args()
+
+    # Uvicorn's reload process imports the app again; inherit the selected mode.
+    os.environ["MOCK_MODE"] = args.mock if args.mock is not None else "none"
+
+    import uvicorn
+
+    uvicorn.run(
+        "main:app",
+        host=args.host,
+        port=args.port,
+        reload=args.reload,
+        reload_dirs=[str(BASE_DIR)] if args.reload else None,
+    )
+
+
+if __name__ == "__main__":
+    main()

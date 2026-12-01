@@ -1,9 +1,11 @@
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Annotated
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
 
+from mock_data import MOCK_SMS_ID, MOCK_URL_ID, MOCK_VOICE_ID, mock_result
 from schemas import (
     AcceptedAnalysis,
     AnalysisResult,
@@ -27,6 +29,8 @@ router = APIRouter(
 
 @router.post("/sms", response_model=AcceptedAnalysis, status_code=202)
 def submit_sms(body: SmsRequest, request: Request):
+    if request.app.state.settings.mock_mode is not None:
+        return AcceptedAnalysis(id=MOCK_SMS_ID)
     return AcceptedAnalysis(
         id=request.app.state.store.create("sms", {"text": body.text})
     )
@@ -34,6 +38,8 @@ def submit_sms(body: SmsRequest, request: Request):
 
 @router.post("/url", response_model=AcceptedAnalysis, status_code=202)
 def submit_url(body: UrlRequest, request: Request):
+    if request.app.state.settings.mock_mode is not None:
+        return AcceptedAnalysis(id=MOCK_URL_ID)
     return AcceptedAnalysis(
         id=request.app.state.store.create("url", {"url": str(body.url)})
     )
@@ -57,19 +63,24 @@ def submit_voice(request: Request, file: Annotated[UploadFile, File()]):
     try:
         if extension not in content_types:
             raise HTTPException(415, "WAV, MP3, M4A 파일만 업로드할 수 있습니다.")
-        analysis_id = str(uuid4())
-        path = settings.upload_dir / f"{analysis_id}{extension}"
+        is_mock = settings.mock_mode is not None
+        analysis_id = str(MOCK_VOICE_ID) if is_mock else str(uuid4())
+        if not is_mock:
+            path = settings.upload_dir / f"{analysis_id}{extension}"
         size = 0
-        with path.open("xb") as destination:
+        with path.open("xb") if path else nullcontext() as destination:
             while chunk := file.file.read(1024 * 1024):
                 size += len(chunk)
                 if size > settings.max_upload_bytes:
                     raise HTTPException(
                         413, "음성 파일이 업로드 용량 제한을 초과했습니다."
                     )
-                destination.write(chunk)
+                if destination is not None:
+                    destination.write(chunk)
         if size == 0:
             raise HTTPException(400, "빈 음성 파일은 분석할 수 없습니다.")
+        if is_mock:
+            return AcceptedAnalysis(id=MOCK_VOICE_ID)
         request.app.state.store.create(
             "voice",
             {"path": str(path), "content_type": content_types[extension]},
@@ -90,6 +101,11 @@ def submit_voice(request: Request, file: Annotated[UploadFile, File()]):
     responses={404: {"model": ErrorResponse}},
 )
 def get_result(id: UUID, request: Request):
+    mock_mode = request.app.state.settings.mock_mode
+    if mock_mode is not None:
+        result = mock_result(id, mock_mode)
+        if result is not None:
+            return result
     result = request.app.state.store.get(str(id))
     if result is None:
         raise HTTPException(404, "분석 결과를 찾을 수 없습니다.")
