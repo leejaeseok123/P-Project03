@@ -11,6 +11,11 @@ class URLAnalysisRequest(BaseModel):
     url: str = Field(min_length=1, max_length=8192)
 
 
+class SMSAnalysisRequest(BaseModel):
+    id: str = Field(min_length=1)
+    text: str = Field(max_length=10000)
+
+
 class AnalysisResponse(BaseModel):
     id: str
     risk_level: RiskLevel

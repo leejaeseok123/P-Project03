@@ -1,7 +1,8 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from llm.schemas import AnalysisResponse, URLAnalysisRequest
+from llm.schemas import AnalysisResponse, SMSAnalysisRequest, URLAnalysisRequest
+from llm.sms.sms_service import analyze_sms
 from llm.url.service import analyze_url
 
 
@@ -21,3 +22,8 @@ def health() -> dict[str, str]:
 @app.post("/internal/url", response_model=AnalysisResponse)
 def analyze_url_endpoint(payload: URLAnalysisRequest) -> dict:
     return analyze_url(payload.id, payload.url)
+
+
+@app.post("/internal/sms", response_model=AnalysisResponse)
+def analyze_sms_endpoint(payload: SMSAnalysisRequest) -> dict:
+    return analyze_sms(payload.id, payload.text)

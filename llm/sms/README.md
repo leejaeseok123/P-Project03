@@ -28,3 +28,51 @@
 
 - 공식 말투 정상 문자를 학습 데이터에 보강
 - KoBERT / LLM 기반 모델과 어려운 테스트셋에서 비교
+
+## SMS 분석 API (개발·연동 테스트용)
+
+현재 API는 `model/sms_baseline.pkl`의 TF-IDF + Logistic Regression을 사용합니다.
+위험 점수는 모델에서 계산하고, 분석 근거는 키워드 규칙으로 생성합니다.
+위의 어려운 테스트셋 성능을 고려해 실제 사용자 대상 탐지 성능은 추가 검증이 필요합니다.
+
+프로젝트 루트에서 기존 서버 환경의 의존성을 설치한 뒤 실행합니다.
+저장된 모델의 실제 학습 버전에 맞춰 `scikit-learn==1.6.1`을 사용합니다.
+노트북의 설치 명령(1.9.0)과 저장된 모델의 버전이 다르므로 모델 기준으로 고정합니다.
+이 모델을 사용하는 서버는 Python 3.12 또는 3.13 환경에서 실행합니다.
+
+```bash
+uv sync
+uv run uvicorn llm.app:app --host 127.0.0.1 --port 8001
+```
+
+Backend에서 `POST /internal/sms`로 JSON을 보냅니다.
+
+```json
+{
+  "id": "sms-001",
+  "text": "엄마 폰이 고장 났어. 상품권을 사서 보내줘."
+}
+```
+
+응답은 URL API와 같은 공통 형식입니다.
+
+- `id`: 요청 ID
+- `risk_level`: 점수 0.8 이상은 `high`, 0.5 이상은 `medium`, 나머지는 `low`
+- `score`: 모델의 스미싱 클래스 예측 점수 (0~1)
+- `summary`: 위험도에 따른 요약
+- `reasons`: 키워드 규칙에 따른 근거 목록
+- `details.urls`: 문자에 포함된 URL 목록
+- `details.suspicious_texts`: 규칙에 매칭된 의심 표현 목록
+
+`id`는 비어 있지 않은 문자열, `text`는 최대 10,000자인 문자열이어야 합니다.
+빈 문자나 공백 문자는 HTTP 200으로 `risk_level: "unknown"`, `score: null`을 반환합니다.
+필수 필드 누락이나 잘못된 타입, 길이 제한 초과는 HTTP 422를 반환합니다.
+
+서버 실행 후 `http://127.0.0.1:8001/docs`에서도 요청할 수 있습니다.
+나중에 모델을 교체해도 요청·응답 형식을 유지하면 Backend 연동을 유지할 수 있습니다.
+
+API 테스트는 실제 SMS·URL 모델을 불러옵니다. 프로젝트 루트에서 실행합니다.
+
+```bash
+uv run python -m unittest discover -s tests -p "test_sms_api.py" -v
+```
