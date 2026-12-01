@@ -1,9 +1,13 @@
-import { View, Text } from "react-native";
+import { Alert } from "react-native";
+import TextAnalyzeForm from "../components/TextAnalyzeForm";
 
-export default function Sms() {
+export default function Url() {
   return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <Text>문자 분석 화면 (준비 중)</Text>
-    </View>
+    <TextAnalyzeForm
+      label="의심되는 링크를 붙여넣어 주세요"
+      placeholder="예) https://example.com"
+      keyboardType="url"
+      onSubmit={(url) => Alert.alert("입력 확인", url)}
+    />
   );
 }
