@@ -1,0 +1,19 @@
+import { Stack } from "expo-router";
+
+export default function RootLayout() {
+  return (
+    <Stack
+      screenOptions={{
+        headerTitleAlign: "center",
+        headerTransparent: false,
+        headerStyle: { backgroundColor: "#F5F7FA" },
+        headerShadowVisible: false,
+      }}
+    >
+      <Stack.Screen name="index" options={{ title: "피싱주의보" }} />
+      <Stack.Screen name="sms" options={{ title: "문자 분석" }} />
+      <Stack.Screen name="url" options={{ title: "URL 분석" }} />
+      <Stack.Screen name="voice" options={{ title: "통화 녹음 분석" }} />
+    </Stack>
+  );
+}
