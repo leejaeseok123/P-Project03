@@ -53,7 +53,7 @@
 - Performance still varies by data source
 - Further evaluation on an independent external dataset is needed
 
-## 5. Usage
+## 5. Local Model Usage
 
 **Install dependencies**
 
@@ -89,6 +89,7 @@ print(result)
 |---|---|
 | `url_features_v2.py` | URL feature extraction |
 | `predict_url_v2.py` | Model loading and inference |
+| `service.py` | API response formatting, risk levels, and rule-based explanations |
 | `models/v2/V2_A_All.json` | Trained XGBoost model |
 | `models/v2/V2_A_All_config.json` | Feature list and classification threshold |
 
@@ -97,3 +98,75 @@ print(result)
 - No live website inspection or blacklist lookup
 - False positive rates vary across datasets
 - A low phishing score does not guarantee that a URL is safe
+
+## 8. API Usage
+
+The shared FastAPI server exposes URL analysis at `POST /internal/url`.
+`llm/app.py` receives the request, `llm/schemas.py` validates it, and `llm/url/service.py` calls the existing model and formats the response.
+
+**Start the server**
+
+Run from the project root using Python 3.12 or 3.13:
+
+```bash
+uv sync
+uv run uvicorn llm.app:app --host 127.0.0.1 --port 8001
+```
+
+This starts the shared URL and SMS server. Install the full project dependencies for API use; the minimal packages in Section 5 cover only local URL inference.
+
+**Health check**
+
+```bash
+curl http://127.0.0.1:8001/health
+```
+
+Returns `{"status":"ok"}` when the server responds.
+
+**Analyze a URL**
+
+```bash
+curl -X POST http://127.0.0.1:8001/internal/url \
+  -H "Content-Type: application/json" \
+  -d '{"id":"url-001","url":"https://example.com"}'
+```
+
+`id` must be a non-empty string. `url` must be a string between 1 and 8,192 characters.
+
+**Response fields**
+
+The API uses the common response schema shared with SMS analysis. It differs from the direct Python output in Section 5.
+
+| Field | Description |
+|---|---|
+| `id` | Request ID returned unchanged |
+| `risk_level` | `low`, `medium`, or `high` |
+| `score` | XGBoost phishing prediction score (0–1) |
+| `summary` | Korean summary based on the risk level |
+| `reasons` | Rule-based explanations in Korean; empty for `low` risk |
+| `details.domain` | Hostname extracted from the URL |
+| `details.blacklisted` | Always `null`; no blacklist lookup is performed |
+| `details.suspicious_features` | URL characteristics matched by the explanation rules |
+
+Risk levels use the threshold in `models/v2/V2_A_All_config.json` (approximately 0.40):
+
+- `high`: score >= `max(0.8, threshold)`
+- `medium`: score >= `threshold` and below the `high` cutoff
+- `low`: score < `threshold`
+
+Explanations use rules such as an IP-address host, missing HTTPS, excessive subdomains, or a long URL. They are separate from the model's score.
+
+**Errors**
+
+- HTTP 422: missing fields, invalid field types, or length limit violations
+- HTTP 400: a `ValueError` raised by URL analysis, including whitespace-only input; response format is `{"error":"..."}`
+
+Interactive API documentation is available at `http://127.0.0.1:8001/docs`.
+
+**Integration tests**
+
+The shared API test suite includes a real-model URL request and a health check:
+
+```bash
+uv run python -m unittest discover -s tests -p "test_sms_api.py" -v
+```
