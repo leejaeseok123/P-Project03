@@ -1,5 +1,12 @@
-export const USE_MOCK = false;
-export const BASE_URL = "http://192.168.1.162:8000";
+export const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK === "true";
+export const BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? "")
+  .trim()
+  .replace(/\/+$/, "");
+
+function backendUrl(path: string) {
+  if (!BASE_URL) throw new Error("분석 서버 연결 설정이 필요합니다.");
+  return `${BASE_URL}${path}`;
+}
 
 export type AnalysisType = "voice" | "sms" | "url";
 export type RiskLevel = "low" | "medium" | "high" | "unknown";
@@ -88,10 +95,10 @@ async function realRequest(type: AnalysisType, input: string | VoiceFile) {
       name: file.name,
       type: file.mimeType ?? "audio/mpeg",
     } as any);
-    res = await fetch(`${BASE_URL}/api/voice`, { method: "POST", body: form });
+    res = await fetch(backendUrl("/api/voice"), { method: "POST", body: form });
   } else {
     const body = type === "sms" ? { text: input } : { url: input };
-    res = await fetch(`${BASE_URL}/api/${type}`, {
+    res = await fetch(backendUrl(`/api/${type}`), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -103,7 +110,7 @@ async function realRequest(type: AnalysisType, input: string | VoiceFile) {
 }
 
 async function realGetResult(id: string): Promise<AnalysisResult> {
-  const res = await fetch(`${BASE_URL}/api/result/${id}`);
+  const res = await fetch(backendUrl(`/api/result/${encodeURIComponent(id)}`));
   if (!res.ok) throw new Error(`서버 오류 (${res.status})`);
   return res.json();
 }
@@ -118,7 +125,9 @@ export function requestAnalysis(type: AnalysisType, input: string | VoiceFile) {
 export async function waitForResult(id: string): Promise<AnalysisResult> {
   for (let i = 0; i < 40; i++) {
     const r = USE_MOCK ? await mockGetResult(id) : await realGetResult(id);
-    if (r.status === "completed" || r.status === "failed") return r;
+    if (r.status === "failed")
+      throw new Error(r.error || "분석에 실패했습니다. 다시 시도해 주세요.");
+    if (r.status === "completed") return r;
     await sleep(1500);
   }
   throw new Error("분석이 너무 오래 걸려요. 잠시 후 다시 시도해 주세요.");
