@@ -170,3 +170,26 @@ def test_invalid_input_does_not_call_ai(settings, monkeypatch, payload):
     with TestClient(create_app(settings)) as client:
         assert client.post("/api/sms", json=payload).status_code == 422
         assert client.get("/api/history").json()["total"] == 0
+
+
+@pytest.mark.parametrize("origin,allowed", [
+    ("http://localhost:8081", True),
+    ("https://untrusted.example", False),
+])
+def test_cors_only_allows_configured_origin(settings, origin, allowed):
+    settings.cors_origins = ["http://localhost:8081"]
+    with TestClient(create_app(settings)) as client:
+        response = client.options("/api/url", headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        })
+        assert response.status_code == (200 if allowed else 400)
+        assert response.headers.get("access-control-allow-origin") == (origin if allowed else None)
+
+
+def test_cors_is_not_enabled_by_default(settings):
+    with TestClient(create_app(settings)) as client:
+        response = client.get("/health", headers={"Origin": "http://localhost:8081"})
+        assert response.status_code == 200
+        assert "access-control-allow-origin" not in response.headers

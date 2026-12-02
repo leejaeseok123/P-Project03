@@ -22,6 +22,7 @@ AI_TIMEOUT_SECONDS=30
 
 - `AI_SERVER_URL`: Base URL only, without `/internal/url` or `/internal/sms`.
 - `AI_TIMEOUT_SECONDS`: Positive HTTP timeout in seconds.
+- `CORS_ORIGINS`: Optional JSON list of browser origins. For local Expo web testing, use `["http://localhost:8081","http://127.0.0.1:8081"]` and restart the backend. The default is an empty list; native Android requests do not require CORS.
 - No AI URL: regular-mode requests stay `pending`, matching the original behavior.
 - `--mock true` or `--mock false`: fixed demo responses; no AI requests or database writes.
 - Voice: upload/storage only; no AI request is made.

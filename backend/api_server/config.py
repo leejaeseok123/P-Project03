@@ -18,3 +18,4 @@ class Settings(BaseSettings):
     mock_mode: bool | None = None
     ai_server_url: HttpUrl | None = None
     ai_timeout_seconds: float = Field(default=30.0, gt=0, allow_inf_nan=False)
+    cors_origins: list[str] = Field(default_factory=list)
