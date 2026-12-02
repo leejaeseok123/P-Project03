@@ -1,7 +1,5 @@
-// true: 가짜 서버 / false: 진짜 서버
-export const USE_MOCK = true;
-// 진짜 서버 주소 (연결할 때 노트북 IP로 바꿀 거예요)
-export const BASE_URL = "http://192.168.0.10:8000";
+export const USE_MOCK = false;
+export const BASE_URL = "http://192.168.1.162:8000";
 
 export type AnalysisType = "voice" | "sms" | "url";
 export type RiskLevel = "low" | "medium" | "high" | "unknown";
