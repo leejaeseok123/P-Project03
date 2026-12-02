@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { View, Text, Pressable, StyleSheet, Alert } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
+import { router } from "expo-router";
+import { requestAnalysis } from "../api/client";
 
 export default function Voice() {
   const [file, setFile] = useState<DocumentPicker.DocumentPickerAsset | null>(
@@ -26,7 +28,19 @@ export default function Voice() {
       <Pressable
         style={[styles.button, !file && styles.buttonDisabled]}
         disabled={!file}
-        onPress={() => Alert.alert("선택한 파일", file?.name ?? "")}
+        onPress={async () => {
+          if (!file) return;
+          try {
+            const id = await requestAnalysis("voice", {
+              uri: file.uri,
+              name: file.name,
+              mimeType: file.mimeType,
+            });
+            router.push({ pathname: "/result/[id]", params: { id } });
+          } catch (e: any) {
+            Alert.alert("요청 실패", e.message);
+          }
+        }}
       >
         <Text style={styles.buttonText}>분석하기</Text>
       </Pressable>
