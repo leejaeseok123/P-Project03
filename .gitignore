@@ -172,4 +172,3 @@ cython_debug/
 /backend/api_server/storage/
 
 /backend/api_server/tests/
-/backend/api_server/.env.example

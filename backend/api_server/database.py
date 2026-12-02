@@ -74,6 +74,19 @@ class Store:
             )
         return analysis_id
 
+    def update_analysis(
+        self, analysis_id: str, status: str, result: dict | None = None,
+        error: str | None = None,
+    ) -> None:
+        with self.sessions.begin() as session:
+            row = session.get(Analysis, analysis_id)
+            if row is None:
+                raise ValueError("Analysis not found")
+            row.status = status
+            row.result = result
+            row.error = error
+            row.updated_at = now()
+
     @staticmethod
     def serialize(row: Analysis) -> dict:
         result = row.result or {}

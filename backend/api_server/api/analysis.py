@@ -3,8 +3,9 @@ from pathlib import Path
 from typing import Annotated
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
+from fastapi import APIRouter, BackgroundTasks, File, HTTPException, Query, Request, UploadFile
 
+from ai_client import analyze_in_background
 from mock_data import MOCK_SMS_ID, MOCK_URL_ID, MOCK_VOICE_ID, mock_result
 from schemas import (
     AcceptedAnalysis,
@@ -28,21 +29,28 @@ router = APIRouter(
 
 
 @router.post("/sms", response_model=AcceptedAnalysis, status_code=202)
-def submit_sms(body: SmsRequest, request: Request):
+def submit_sms(body: SmsRequest, request: Request, background_tasks: BackgroundTasks):
     if request.app.state.settings.mock_mode is not None:
         return AcceptedAnalysis(id=MOCK_SMS_ID)
-    return AcceptedAnalysis(
-        id=request.app.state.store.create("sms", {"text": body.text})
-    )
+    return submit_text_analysis("sms", {"text": body.text}, request, background_tasks)
 
 
 @router.post("/url", response_model=AcceptedAnalysis, status_code=202)
-def submit_url(body: UrlRequest, request: Request):
+def submit_url(body: UrlRequest, request: Request, background_tasks: BackgroundTasks):
     if request.app.state.settings.mock_mode is not None:
         return AcceptedAnalysis(id=MOCK_URL_ID)
-    return AcceptedAnalysis(
-        id=request.app.state.store.create("url", {"url": str(body.url)})
-    )
+    return submit_text_analysis("url", {"url": str(body.url)}, request, background_tasks)
+
+
+def submit_text_analysis(kind, payload, request, background_tasks):
+    store = request.app.state.store
+    settings = request.app.state.settings
+    analysis_id = store.create(kind, payload)
+    if settings.ai_server_url is not None:
+        background_tasks.add_task(
+            analyze_in_background, store, settings, analysis_id, kind, payload
+        )
+    return AcceptedAnalysis(id=analysis_id)
 
 
 @router.post(
