@@ -1,7 +1,8 @@
 [project]
 name = "P-Project03"
 version = "0.1.0"
-requires-python = ">=3.14"
+# The persisted SMS baseline uses scikit-learn 1.6.1 (Python 3.12/3.13 wheels).
+requires-python = ">=3.12,<3.14"
 dependencies = [
     "av==16.1.0",
     "beautifulsoup4>=4.15.0",
@@ -17,6 +18,14 @@ dependencies = [
     "librosa==0.11.0",
     "nvidia-cublas-cu12==12.8.4.1",
     "nvidia-cudnn-cu12==9.19.0.56",
+    "fastapi>=0.115.0",
+    "joblib>=1.4.0",
+    "pandas>=2.2.0",
+    "python-multipart>=0.0.20",
+    "scikit-learn==1.6.1",
+    "tldextract>=5.3.0",
+    "uvicorn[standard]>=0.34.0",
+    "xgboost>=3.0.0",
 ]
 
 [[tool.uv.index]]
