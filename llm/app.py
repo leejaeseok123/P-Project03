@@ -4,9 +4,11 @@ from fastapi.responses import JSONResponse
 from llm.schemas import AnalysisResponse, SMSAnalysisRequest, URLAnalysisRequest
 from llm.sms.sms_service import analyze_sms
 from llm.url.service import analyze_url
+from llm.voice.server import VoiceService, create_router
 
 
 app = FastAPI(title="P-Project03 AI Server", version="0.1.0")
+app.include_router(create_router(VoiceService()))
 
 
 @app.exception_handler(ValueError)

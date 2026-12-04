@@ -1,0 +1,4 @@
+# Install in the existing qwen-asr environment. Qwen/PyTorch dependencies stay separate.
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+websockets>=14,<18
