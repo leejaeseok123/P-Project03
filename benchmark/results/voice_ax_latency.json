@@ -1,0 +1,440 @@
+{
+  "measured_at": "2026-12-13T13:17:31.953743+00:00",
+  "endpoint": "http://127.0.0.1:18005/internal/voice/risk",
+  "hardware": "Apple M5",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "device": "mps",
+  "versions": {
+    "torch": "2.15.0",
+    "transformers": "4.57.6",
+    "scikit-learn": "1.9.0",
+    "httpx": "0.29.0"
+  },
+  "conditions": "Sequential loopback HTTP; persistent client; 5 warmup requests excluded; fresh session per request; 20 synthetic single sentences x rounds; worker clears encoder cache after each request; excludes STT/model loading/session deletion; not the LLM evaluation input set or hardware-matched comparison",
+  "n": 60,
+  "warmup_n": 5,
+  "p50_seconds": 0.011656521004624665,
+  "p95_seconds": 0.016925866616657004,
+  "records": [
+    {
+      "round": 1,
+      "text": "안녕하세요 고객센터입니다.",
+      "request_seconds": 0.011872541974298656,
+      "inference_seconds": 0.010940000065602362,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "오늘 배송 예정인 상품을 문 앞에 두겠습니다.",
+      "request_seconds": 0.011046916013583541,
+      "inference_seconds": 0.01024420908652246,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "예약하신 진료 시간은 내일 오후 두 시입니다.",
+      "request_seconds": 0.011543584056198597,
+      "inference_seconds": 0.010732916998676956,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "지금 계좌가 범죄에 이용되어 안전 계좌로 돈을 옮겨야 합니다.",
+      "request_seconds": 0.010939333005808294,
+      "inference_seconds": 0.010212832945398986,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "저는 검찰 수사관이며 본인 명의 계좌를 확인하려고 연락드렸습니다.",
+      "request_seconds": 0.010965417022816837,
+      "inference_seconds": 0.010333374957554042,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "인증번호를 알려주시면 대출 신청을 대신 진행하겠습니다.",
+      "request_seconds": 0.013581042061559856,
+      "inference_seconds": 0.01276404201053083,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "공식 고객센터 번호로 다시 전화하여 확인해 주세요.",
+      "request_seconds": 0.017037332989275455,
+      "inference_seconds": 0.016297291964292526,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "휴대폰이 고장 나서 다른 번호로 연락했으니 상품권을 사서 보내 주세요.",
+      "request_seconds": 0.011304749990813434,
+      "inference_seconds": 0.010560541064478457,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "개인정보나 비밀번호는 상담원에게도 알려주시면 안 됩니다.",
+      "request_seconds": 0.010548874968662858,
+      "inference_seconds": 0.009953708969987929,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "원격 제어 앱을 설치하고 화면에 보이는 승인 버튼을 눌러 주세요.",
+      "request_seconds": 0.011466167052276433,
+      "inference_seconds": 0.010816750000230968,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "이번 달 이용 요금은 등록하신 계좌에서 자동으로 출금됩니다.",
+      "request_seconds": 0.01227333303540945,
+      "inference_seconds": 0.011537999962456524,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "수사 내용은 가족에게도 말하면 안 되니 혼자 은행으로 가세요.",
+      "request_seconds": 0.011792249977588654,
+      "inference_seconds": 0.011070042033679783,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "점심 먹고 회의 자료를 같이 검토하면 좋겠습니다.",
+      "request_seconds": 0.0125322500243783,
+      "inference_seconds": 0.011787792085669935,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "기존 대출을 먼저 상환하면 더 낮은 금리로 바로 대출해 드립니다.",
+      "request_seconds": 0.015878250007517636,
+      "inference_seconds": 0.01515187497716397,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "분실하신 카드는 사용 정지되었으며 재발급 안내를 보내드리겠습니다.",
+      "request_seconds": 0.011844166903756559,
+      "inference_seconds": 0.010913750040344894,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "환급금을 받으려면 문자 링크에서 계좌 비밀번호를 입력해 주세요.",
+      "request_seconds": 0.011246665962971747,
+      "inference_seconds": 0.010501125012524426,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "주문하신 물건의 반품 접수가 정상적으로 완료되었습니다.",
+      "request_seconds": 0.010845749988220632,
+      "inference_seconds": 0.010034707956947386,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "지금 송금하지 않으면 체포 영장이 집행될 수 있습니다.",
+      "request_seconds": 0.012771041947416961,
+      "inference_seconds": 0.011609458946622908,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "내일 약속 장소는 지하철역 출구 앞입니다.",
+      "request_seconds": 0.01691999996546656,
+      "inference_seconds": 0.01578791707288474,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 1,
+      "text": "금융감독원 직원이 방문할 테니 현금을 인출해서 전달해 주세요.",
+      "request_seconds": 0.01163058402016759,
+      "inference_seconds": 0.010795208043418825,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "안녕하세요 고객센터입니다.",
+      "request_seconds": 0.011214374913834035,
+      "inference_seconds": 0.01031983399298042,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "오늘 배송 예정인 상품을 문 앞에 두겠습니다.",
+      "request_seconds": 0.011006874963641167,
+      "inference_seconds": 0.010266416007652879,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "예약하신 진료 시간은 내일 오후 두 시입니다.",
+      "request_seconds": 0.012189417029730976,
+      "inference_seconds": 0.011349875014275312,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "지금 계좌가 범죄에 이용되어 안전 계좌로 돈을 옮겨야 합니다.",
+      "request_seconds": 0.011663542012684047,
+      "inference_seconds": 0.010881957947276533,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "저는 검찰 수사관이며 본인 명의 계좌를 확인하려고 연락드렸습니다.",
+      "request_seconds": 0.01171862508635968,
+      "inference_seconds": 0.010853582993149757,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "인증번호를 알려주시면 대출 신청을 대신 진행하겠습니다.",
+      "request_seconds": 0.0115768329706043,
+      "inference_seconds": 0.010627249954268336,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "공식 고객센터 번호로 다시 전화하여 확인해 주세요.",
+      "request_seconds": 0.011691416031681001,
+      "inference_seconds": 0.01095083390828222,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "휴대폰이 고장 나서 다른 번호로 연락했으니 상품권을 사서 보내 주세요.",
+      "request_seconds": 0.01155091600958258,
+      "inference_seconds": 0.010776208946481347,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "개인정보나 비밀번호는 상담원에게도 알려주시면 안 됩니다.",
+      "request_seconds": 0.012359624961391091,
+      "inference_seconds": 0.011582333012484014,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "원격 제어 앱을 설치하고 화면에 보이는 승인 버튼을 눌러 주세요.",
+      "request_seconds": 0.012225750018842518,
+      "inference_seconds": 0.011371708009392023,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "이번 달 이용 요금은 등록하신 계좌에서 자동으로 출금됩니다.",
+      "request_seconds": 0.011766292038373649,
+      "inference_seconds": 0.011063374928198755,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "수사 내용은 가족에게도 말하면 안 되니 혼자 은행으로 가세요.",
+      "request_seconds": 0.011135582928545773,
+      "inference_seconds": 0.010429917019791901,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "점심 먹고 회의 자료를 같이 검토하면 좋겠습니다.",
+      "request_seconds": 0.010918457992374897,
+      "inference_seconds": 0.010133833042345941,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "기존 대출을 먼저 상환하면 더 낮은 금리로 바로 대출해 드립니다.",
+      "request_seconds": 0.011335834045894444,
+      "inference_seconds": 0.010568958008661866,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "분실하신 카드는 사용 정지되었으며 재발급 안내를 보내드리겠습니다.",
+      "request_seconds": 0.010910707991570234,
+      "inference_seconds": 0.010269832913763821,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "환급금을 받으려면 문자 링크에서 계좌 비밀번호를 입력해 주세요.",
+      "request_seconds": 0.01122358301654458,
+      "inference_seconds": 0.010620999964885414,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "주문하신 물건의 반품 접수가 정상적으로 완료되었습니다.",
+      "request_seconds": 0.011114540975540876,
+      "inference_seconds": 0.010303333052434027,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "지금 송금하지 않으면 체포 영장이 집행될 수 있습니다.",
+      "request_seconds": 0.01157629198860377,
+      "inference_seconds": 0.010780041920952499,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "내일 약속 장소는 지하철역 출구 앞입니다.",
+      "request_seconds": 0.011665750062093139,
+      "inference_seconds": 0.010168459033593535,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 2,
+      "text": "금융감독원 직원이 방문할 테니 현금을 인출해서 전달해 주세요.",
+      "request_seconds": 0.032061749952845275,
+      "inference_seconds": 0.029592207982204854,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "안녕하세요 고객센터입니다.",
+      "request_seconds": 0.022296958952210844,
+      "inference_seconds": 0.020003124955110252,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "오늘 배송 예정인 상품을 문 앞에 두겠습니다.",
+      "request_seconds": 0.01312679098919034,
+      "inference_seconds": 0.011799999978393316,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "예약하신 진료 시간은 내일 오후 두 시입니다.",
+      "request_seconds": 0.01399541599676013,
+      "inference_seconds": 0.012692791991867125,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "지금 계좌가 범죄에 이용되어 안전 계좌로 돈을 옮겨야 합니다.",
+      "request_seconds": 0.012639874941669405,
+      "inference_seconds": 0.011678416980430484,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "저는 검찰 수사관이며 본인 명의 계좌를 확인하려고 연락드렸습니다.",
+      "request_seconds": 0.012912875041365623,
+      "inference_seconds": 0.011968957958742976,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "인증번호를 알려주시면 대출 신청을 대신 진행하겠습니다.",
+      "request_seconds": 0.011488208081573248,
+      "inference_seconds": 0.010659374995157123,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "공식 고객센터 번호로 다시 전화하여 확인해 주세요.",
+      "request_seconds": 0.011852000025101006,
+      "inference_seconds": 0.011055165901780128,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "휴대폰이 고장 나서 다른 번호로 연락했으니 상품권을 사서 보내 주세요.",
+      "request_seconds": 0.011558416998013854,
+      "inference_seconds": 0.010593125014565885,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "개인정보나 비밀번호는 상담원에게도 알려주시면 안 됩니다.",
+      "request_seconds": 0.012447417015209794,
+      "inference_seconds": 0.011661708005703986,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "원격 제어 앱을 설치하고 화면에 보이는 승인 버튼을 눌러 주세요.",
+      "request_seconds": 0.012290457962080836,
+      "inference_seconds": 0.011528207920491695,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "이번 달 이용 요금은 등록하신 계좌에서 자동으로 출금됩니다.",
+      "request_seconds": 0.012118290993385017,
+      "inference_seconds": 0.011314792092889547,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "수사 내용은 가족에게도 말하면 안 되니 혼자 은행으로 가세요.",
+      "request_seconds": 0.011532542062923312,
+      "inference_seconds": 0.010786583996377885,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "점심 먹고 회의 자료를 같이 검토하면 좋겠습니다.",
+      "request_seconds": 0.011909333057701588,
+      "inference_seconds": 0.01109762501437217,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "기존 대출을 먼저 상환하면 더 낮은 금리로 바로 대출해 드립니다.",
+      "request_seconds": 0.01081383298151195,
+      "inference_seconds": 0.010090916999615729,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "분실하신 카드는 사용 정지되었으며 재발급 안내를 보내드리겠습니다.",
+      "request_seconds": 0.011649499996565282,
+      "inference_seconds": 0.010855416068807244,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "환급금을 받으려면 문자 링크에서 계좌 비밀번호를 입력해 주세요.",
+      "request_seconds": 0.0115390409482643,
+      "inference_seconds": 0.010778166935779154,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "주문하신 물건의 반품 접수가 정상적으로 완료되었습니다.",
+      "request_seconds": 0.012061499990522861,
+      "inference_seconds": 0.010971499956212938,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "지금 송금하지 않으면 체포 영장이 집행될 수 있습니다.",
+      "request_seconds": 0.011589874979108572,
+      "inference_seconds": 0.010644541005603969,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "내일 약속 장소는 지하철역 출구 앞입니다.",
+      "request_seconds": 0.010959833045490086,
+      "inference_seconds": 0.010160667006857693,
+      "model_version": "voice-learned-early-dual-v1"
+    },
+    {
+      "round": 3,
+      "text": "금융감독원 직원이 방문할 테니 현금을 인출해서 전달해 주세요.",
+      "request_seconds": 0.011102791992016137,
+      "inference_seconds": 0.010314540937542915,
+      "model_version": "voice-learned-early-dual-v1"
+    }
+  ]
+}

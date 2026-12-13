@@ -58,6 +58,18 @@
 
 ## Qwen3.5-4B
 
+### LLM 결합 정확도와 소요 시간
+
+![LLM 결합 비율별 정확도와 비캐시 요청 소요 시간](../figures/voice_llm_accuracy_latency.png)
+
+- 왼쪽: 테스트 355통화(피싱 153 / 정상 202)의 정확도 `(TP + TN) / 355`. 기존 그림의 피싱 탐지 재현율과는 다른 지표입니다.
+- 오른쪽: A.X 실제 HTTP 요청 시간과 기존 비캐시 LLM 요청 시간. A.X는 중앙값 **11.66ms** / 95백분위 **16.93ms**, LLM은 중앙값 **3.88초** / 95백분위 **6.07초**입니다.
+- A.X는 Apple M5 / MPS에서 로컬 판별 API를 실행해 합성 단문 20종을 3회씩 순차 요청했습니다(총 60회, 별도 워밍업 5회 제외). 각 요청은 새 세션이며 인코더 캐시는 요청 후 제거합니다. 모델 로딩·STT·세션 삭제 시간은 제외합니다. [요청별 측정 기록](../../benchmark/results/voice_ax_latency.json).
+- A.X와 LLM은 입력과 측정 환경이 달라 동일 조건의 속도 비교가 아닙니다. 결합 모델 전체 처리 시간도 아닙니다.
+- 출처: [LLM 결합 실험](../../models/voice/README.md#llm-결합-실험). 검증 데이터에서는 LLM 반영 비율 0이 선택되어 서비스에는 적용하지 않았습니다.
+- 재생성: `python benchmark/plot_voice_llm.py` (`matplotlib` 필요).
+- A.X 재측정: 실행 중인 판별 서버에 `python benchmark/measure_voice_ax_latency.py --url http://127.0.0.1:18005 --device mps` (`httpx`, `numpy` 필요). 이번 실행은 `HF_HUB_OFFLINE=1 VOICE_MODEL_DEVICE=mps .venv/bin/python -m uvicorn models.voice.risk_app:app --host 127.0.0.1 --port 18005`로 서버를 시작했습니다.
+
 * Qwen3.5-4B 단독 전체 전사문 -> 40.52%, (피싱 탐지 재현율, test 355통화·정상 오탐 23/202·정보 부족도 미탐 포함)
 * Qwen3.5-4B 학습 전 위험 구간 입력 -> 43.79%, (피싱 탐지 재현율, test 355통화·정상 오탐 16/202·전체 전사문 평가와 입력·점수화가 다름)
 * Qwen3.5-4B LoRA -> 92.16%, (피싱 탐지 재현율, test 355통화·정상 오탐 21/202·서비스 미적용)
