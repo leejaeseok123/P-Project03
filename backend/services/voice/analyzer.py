@@ -91,3 +91,51 @@ def analyze_voice(file_path: Path, content_type: str) -> dict[str, Any]:
                 encoder = get_model().baseline.base_model.encoder
                 if encoder is not None:
                     encoder.cache.clear()
+
+
+class LiveVoiceAnalysis:
+    """One classifier call per live session; only newly finalized ASR text is pushed."""
+
+    def __init__(self):
+        self.call = None
+        self.texts = []
+        self.revision = 0
+        self.steps = 0
+        self.max_score = 0.
+
+    def push(self, text: str) -> dict[str, Any]:
+        from models.voice.text import split_sentences
+
+        sentences, _ = split_sentences([(text, 0)])
+        if not sentences:
+            raise ValueError("No text to classify")
+        # Uploaded and live inference share the encoder, whose cache is mutable.
+        with _INFERENCE_LOCK:
+            model = get_model()
+            if self.call is None:
+                self.call = model.new_call()
+            try:
+                for sentence in sentences:
+                    final = self.call.push(sentence)
+                    self.max_score = max(self.max_score, final["max_score"], final["learned_pooled_score"])
+                    self.steps += 1
+            finally:
+                encoder = model.baseline.base_model.encoder
+                if encoder is not None:
+                    encoder.cache.clear()
+        self.texts.append(text)
+        self.revision += 1
+        level = final["alert_level"]
+        return {
+            "revision": self.revision,
+            "transcript": " ".join(self.texts),
+            "risk_level": ("unknown", "medium", "high")[level],
+            "score": self.max_score,
+            "alert_stage": final["alert_stage"],
+            "alert_label": final["alert_label"],
+            "sentence_count": self.steps,
+            "model_version": final["model_version"],
+            "first_attention_step": final["first_attention_step"],
+            "first_emergency_step": final["first_emergency_step"],
+            "recommendation": "송금·인증정보 전달을 멈추고 공식 연락처로 직접 확인하세요." if level else "무경보는 안전 판정이 아닙니다. 의심스러운 요구는 공식 연락처로 확인하세요.",
+        }

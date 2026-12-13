@@ -1,14 +1,14 @@
 """실시간 음성 조각 입구: POST /api/voice/chunk  (작성: 김도원)
 
-앱이 녹음하면서 3초마다 보내는 파일을 받아, 재석 음성 서버(WebSocket)로 이어서 보낸다.
+앱이 녹음하면서 1초마다 보내는 파일을 받아, 재석 음성 서버(WebSocket)로 이어서 보낸다.
 
-    앱 ──(3초 파일)──▶ /api/voice/chunk
+    앱 ──(1초 파일)──▶ /api/voice/chunk
                          ① 통화(session_id)마다 음성 서버와 WebSocket 연결을 하나 열어 둠
                          ② 파일 → PCM(16kHz, mono, 16bit) 변환
                             - iPhone WAV: 헤더만 떼면 됨 (표준 라이브러리 wave)
                             - Android m4a: PyAV(av)로 디코딩
                          ③ 0.2초(6400바이트)씩 잘라서 음성 서버로 전송
-                         ④ 그사이 도착한 전사 문장을 {"text": ...} 로 돌려줌
+                         ④ 전사문마다 통화별 A.X 분석 후 누적 전사·위험 단계를 돌려줌
                          ⑤ is_last=true 이면 stop 을 보내고 남은 문장까지 받은 뒤 연결 종료
 
 음성 서버 규칙: llm/voice/README.md 의 "WebSocket protocol v1" (feature/voice-api)
@@ -26,6 +26,8 @@ import wave
 from dataclasses import dataclass, field
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
+
+from backend.services.voice.analyzer import LiveVoiceAnalysis
 
 LOG = logging.getLogger(__name__)
 
@@ -52,6 +54,8 @@ class Relay:
     last_used: float = field(default_factory=time.monotonic)
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     reader: asyncio.Task | None = None
+    classifier: LiveVoiceAnalysis = field(default_factory=LiveVoiceAnalysis)
+    analysis: dict | None = None
 
 
 _relays: dict[str, Relay] = {}
@@ -111,14 +115,20 @@ async def read_loop(relay: Relay):
             event = json.loads(message)
             kind = event.get("type")
             if kind == "transcript" and event.get("text"):
+                # 여기서 모델 호출
+                analysis = await asyncio.to_thread(relay.classifier.push, event["text"])
+                relay.analysis = analysis
                 relay.texts.append(event["text"])
             elif kind == "error":
                 relay.error = event.get("message") or event.get("code") or "음성 서버 오류"
             elif kind == "finished":
-                break
+                return
+        if relay.error is None:
+            relay.error = "음성 서버가 완료 메시지 없이 연결을 종료했습니다."
     except Exception as exc:  # 연결 끊김 등
         if relay.error is None and not relay.finished.is_set():
-            relay.error = f"음성 서버 연결이 끊겼습니다: {exc}"
+            LOG.exception("Live voice processing failed")
+            relay.error = "실시간 음성 인식 또는 위험 분석에 실패했습니다."
     finally:
         relay.finished.set()
 
@@ -243,11 +253,17 @@ async def receive_chunk(
             try:
                 await asyncio.wait_for(relay.finished.wait(), FINISH_TIMEOUT)
             except TimeoutError:
-                LOG.warning("voice session %s finish timeout", session_id)
+                await close_relay(session_id)
+                raise HTTPException(504, "마지막 음성 분석이 제한 시간 내 완료되지 않았습니다.")
+
+        if relay.error:
+            await close_relay(session_id)
+            raise HTTPException(502, relay.error)
 
         # ④ 지금까지 도착한 문장 돌려주기
         texts, relay.texts = relay.texts, []
+        analysis = relay.analysis
         if done:
             await close_relay(session_id)
 
-    return {"text": " ".join(texts) if texts else None}
+    return {"text": " ".join(texts) if texts else None, "analysis": analysis, "finished": done}

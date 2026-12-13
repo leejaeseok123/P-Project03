@@ -76,6 +76,23 @@ This reads Korean response text as UTF-8 in Windows PowerShell 5.1.
 For SMS, POST `{"text":"..."}` to `/api/sms`, encoding Korean request text as UTF-8 bytes.
 Use the same result endpoint with the returned ID.
 
+## Separate URL/SMS and transcription processes
+
+URL/SMS and GPU transcription can use different Python environments. When the
+URL/SMS API listens on port 8003 and transcription on port 8001, set both addresses
+in the backend process environment:
+
+```powershell
+$env:AI_SERVER_URL = "http://127.0.0.1:8003"
+$env:VOICE_WS_URL = "ws://127.0.0.1:8001/internal/voice/stream"
+python -m backend.api_server.main
+```
+
+Forward both loopback ports through SSH when the AI services run remotely.
+`VOICE_WS_URL` is read from the process environment, not the backend `.env` file.
+The SMS v2 artifact requires `scikit-learn==1.9.0` in the URL/SMS environment;
+the dedicated transcription environment can retain its existing dependencies.
+
 ## Result Handling
 
 - AI responses must contain `id`, `risk_level`, `score`, `summary`, `reasons`, and `details`.

@@ -50,6 +50,8 @@ export async function sendVoiceChunk(
     return {
       text:
         index === 0 ? undefined : MOCK_LINES[(index - 1) % MOCK_LINES.length],
+      // 위험도 표시 확인용: 1초마다 점수가 올라감 (안전 → 주의 → 위험)
+      score: Math.min(0.95, 0.1 + index * 0.08),
     };
   }
 

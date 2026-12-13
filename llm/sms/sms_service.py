@@ -1,10 +1,15 @@
 import re
+import warnings
 from pathlib import Path
 
 import joblib
+from sklearn.exceptions import InconsistentVersionWarning
 
 MODEL_PATH = Path(__file__).parent / "model" / "sms_v2_aug.pkl"  # v2: 보강 데이터로 재학습 (v1: sms_baseline.pkl)
-_bundle = joblib.load(MODEL_PATH)
+with warnings.catch_warnings():
+    # Stop at startup instead of serving a model from an incompatible runtime.
+    warnings.simplefilter("error", InconsistentVersionWarning)
+    _bundle = joblib.load(MODEL_PATH)
 vec = _bundle["vec"]
 model = _bundle["model"]
 

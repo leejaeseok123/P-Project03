@@ -1,4 +1,4 @@
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Text, Pressable, StyleSheet, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { MessageIcon } from "./Icons";
@@ -26,8 +26,11 @@ function TabIcon({ tab }: { tab: Tab }) {
 
 // 피그마: 바 342 x 82 (유리) / 선택된 탭 79 x 64 (유리, 흰색 50%)
 export default function BottomNav({ active }: { active: Tab }) {
+  const { width } = useWindowDimensions();
+  // 좁은 화면에서는 양옆 16pt 여백을 남기고 줄어듦 (최대 피그마 342)
+  const barWidth = Math.min(342, width - 32);
   return (
-    <Glass kind="bar" style={styles.bar}>
+    <Glass kind="bar" width={barWidth} style={styles.bar}>
       {TABS.map((t) => {
         const on = t.key === active;
         const content = (

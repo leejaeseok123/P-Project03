@@ -31,13 +31,14 @@
 
 ## SMS Analysis API (Development and Integration Testing)
 
-The API uses the TF-IDF + Logistic Regression baseline in `model/sms_baseline.pkl`.
+The API uses the augmented-data TF-IDF + Logistic Regression v2 model in `model/sms_v2_aug.pkl`.
 The model produces the risk score; keyword rules generate the explanations.
 The hard test results show that further validation is needed before use with real users.
 
 Install dependencies and start the server from the project root.
-Use Python 3.12 or 3.13 with `scikit-learn==1.6.1`, matching the saved model's training version.
-The notebook's install command specifies 1.9.0, but the saved model was trained with 1.6.1.
+Use Python 3.12 or 3.13 with `scikit-learn==1.9.0`, matching the saved v2 model's training version.
+The previous baseline used 1.6.1; that runtime is incompatible with the current v2 artifact.
+Loading with a different scikit-learn version fails at startup instead of failing on the first analysis request.
 
 ```bash
 uv sync

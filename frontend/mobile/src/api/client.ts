@@ -1,8 +1,15 @@
 import { File } from "expo-file-system";
 import { fetch } from "expo/fetch";
 
-export const USE_MOCK = true;
-export const BASE_URL = "http://192.168.1.162:8000";
+export const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK === "true";
+export const BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? "")
+  .trim()
+  .replace(/\/+$/, "");
+
+function backendUrl(path: string) {
+  if (!BASE_URL) throw new Error("분석 서버 연결 설정이 필요합니다.");
+  return `${BASE_URL}${path}`;
+}
 
 export type AnalysisType = "voice" | "sms" | "url";
 export type RiskLevel = "low" | "medium" | "high" | "unknown";
@@ -87,10 +94,10 @@ async function realRequest(type: AnalysisType, input: string | VoiceFile) {
     const file = input as VoiceFile;
     const form = new FormData();
     form.append("file", new File(file.uri));
-    res = await fetch(`${BASE_URL}/api/voice`, { method: "POST", body: form });
+    res = await fetch(backendUrl("/api/voice"), { method: "POST", body: form });
   } else {
     const body = type === "sms" ? { text: input } : { url: input };
-    res = await fetch(`${BASE_URL}/api/${type}`, {
+    res = await fetch(backendUrl(`/api/${type}`), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -101,8 +108,8 @@ async function realRequest(type: AnalysisType, input: string | VoiceFile) {
   return data.id as string;
 }
 
-async function realGetResult(id: string): Promise<AnalysisResult> {
-  const res = await fetch(`${BASE_URL}/api/result/${id}`);
+async function realGetResult(id: string, signal?: AbortSignal): Promise<AnalysisResult> {
+  const res = await fetch(backendUrl(`/api/result/${encodeURIComponent(id)}`), { signal });
   if (!res.ok) throw new Error(`서버 오류 (${res.status})`);
   return res.json();
 }
@@ -114,11 +121,18 @@ export function requestAnalysis(type: AnalysisType, input: string | VoiceFile) {
   return realRequest(type, input);
 }
 
-export async function waitForResult(id: string): Promise<AnalysisResult> {
-  for (let i = 0; i < 40; i++) {
-    const r = USE_MOCK ? await mockGetResult(id) : await realGetResult(id);
-    if (r.status === "completed" || r.status === "failed") return r;
+export async function waitForResult(id: string, signal?: AbortSignal): Promise<AnalysisResult> {
+  const startedAt = Date.now();
+  while (true) {
+    if (signal?.aborted) throw new Error("결과 조회가 취소되었습니다.");
+    const r = USE_MOCK ? await mockGetResult(id) : await realGetResult(id, signal);
+    if (r.status === "failed")
+      throw new Error(r.error || "분석에 실패했습니다. 다시 시도해 주세요.");
+    if (r.status === "completed") return r;
+    // 업로드 음성은 별도 STT 작업을 거쳐 텍스트 분석보다 오래 걸릴 수 있다.
+    const timeoutMs = r.type === "voice" ? 15 * 60 * 1000 : 60 * 1000;
+    if (Date.now() - startedAt >= timeoutMs)
+      throw new Error("분석이 너무 오래 걸려요. 잠시 후 다시 시도해 주세요.");
     await sleep(1500);
   }
-  throw new Error("분석이 너무 오래 걸려요. 잠시 후 다시 시도해 주세요.");
 }

@@ -62,3 +62,25 @@ curl 'http://127.0.0.1:8000/api/history?type=voice'
 - 세그먼트 종료 시각은 문장 음성의 정확한 종료 시각/실제 탐지 지연이 아닙니다.
 - 전사 실패·무음·모델 오류는 `failed`로 저장하며 mock/정상 판정으로 대체하지 않습니다.
 - 분석은 API 프로세스 내 백그라운드 작업, 한 번에 한 음성 분석입니다. 재시도 큐·프로세스 재시작 복구는 없습니다.
+
+
+## 실시간 음성 위험 분석
+
+`POST /api/voice/chunk`는 기존 음성 WebSocket의 확정 전사문을 받으면
+통화별 A.X 판별 상태에 새 문장만 추가합니다. 녹음 중에도 다음 업로드 응답에
+최신 분석 결과가 포함되며, `is_last=true`에서는 남은 전사와 판별 완료를 기다립니다.
+음성 인식 또는 판별 실패는 502, 종료 대기 시간 초과는 504입니다.
+
+응답은 `{ "text": 새 전사문 또는 null, "analysis": 분석 객체 또는 null, "finished": boolean }`입니다.
+`analysis`에는 `revision`, 누적 `transcript`, `risk_level`, `score`, `alert_stage`,
+`alert_label`, `sentence_count`, `model_version`, 최초 경보 문장 번호와 `recommendation`이 들어갑니다.
+앱은 더 큰 `revision`의 스냅샷만 적용해야 응답 순서가 바뀌어도 이전 결과로 돌아가지 않습니다.
+점수는 보정된 사기 확률이 아니며 무경보는 안전 판정이 아닙니다.
+
+실시간 경로는 확정된 발화 단위로 분석합니다. STT 발화 확정과 다음 업로드까지 지연이 있으며,
+통화 음성을 직접 가로채는 기능은 아닙니다. 현재 앱 마이크로 들어온 소리를 분석합니다.
+세션은 백엔드 프로세스 메모리에 있으므로 단일 worker로 실행해야 하며,
+이 경로의 전사·판별 결과는 DB 이력에 저장하지 않습니다.
+녹음 파일 업로드의 `GET /api/result/{id}` 흐름과는 별도입니다.
+
+검증: `.venv/bin/python -m pytest backend/test -q`

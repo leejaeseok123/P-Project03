@@ -39,6 +39,8 @@ const GLASS = {
   pill: { w: 204, h: 41, r: 20, fill: "#FFFBE7", blur: 4 },
   bar: { w: 342, h: 82, r: 20, fill: "#FFFBE7", blur: 4 },
   tab: { w: 79, h: 64, r: 16, fill: "#FFFDF3", blur: 2 },
+  card: { w: 354, h: 340, r: 28, fill: "#FFFBE7", blur: 4 }, // ← 추가: 홈 실시간 카드
+  row: { w: 354, h: 72, r: 18, fill: "#FFFBE7", blur: 4 }, // ← 추가: 홈 아래 메뉴 줄
 };
 
 const RIM_COLORS = [
@@ -59,10 +61,12 @@ type Props = {
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
   onPress?: () => void; // 넣으면 누를 때 살짝 작아짐
+  width?: number; // 화면이 좁을 때 줄인 너비 (없으면 피그마 너비)
 };
 
-export default function Glass({ kind, style, children, onPress }: Props) {
-  const { w, h, r, fill, blur } = GLASS[kind];
+export default function Glass({ kind, style, children, onPress, width }: Props) {
+  const { h, r, fill, blur } = GLASS[kind];
+  const w = width ?? GLASS[kind].w;
   const x = PAD;
   const y = PAD;
   const cx = x + w / 2;
@@ -72,9 +76,12 @@ export default function Glass({ kind, style, children, onPress }: Props) {
   const angle = useSharedValue(START);
   useEffect(() => {
     angle.value = withRepeat(
-      withTiming(START + Math.PI * 2, { duration: DURATION, easing: Easing.linear }),
+      withTiming(START + Math.PI * 2, {
+        duration: DURATION,
+        easing: Easing.linear,
+      }),
       -1,
-      false
+      false,
     );
     return () => cancelAnimation(angle);
   }, []);
@@ -82,19 +89,36 @@ export default function Glass({ kind, style, children, onPress }: Props) {
   const rimTransform = useDerivedValue(() => [{ rotate: angle.value }]);
   // 반사점: 빛이 오는 쪽 가장자리 근처
   const spot = useDerivedValue(() =>
-    vec(cx + Math.cos(angle.value) * w * 0.4, cy + Math.sin(angle.value) * h * 0.55)
+    vec(
+      cx + Math.cos(angle.value) * w * 0.4,
+      cy + Math.sin(angle.value) * h * 0.55,
+    ),
   );
   const spotBack = useDerivedValue(() =>
-    vec(cx - Math.cos(angle.value) * w * 0.4, cy - Math.sin(angle.value) * h * 0.55)
+    vec(
+      cx - Math.cos(angle.value) * w * 0.4,
+      cy - Math.sin(angle.value) * h * 0.55,
+    ),
   );
 
   const shape = rrect(rect(x, y, w, h), r, r);
 
   const body = (
-    <View style={[{ width: w, height: h, alignItems: "center", justifyContent: "center" }, style]}>
+    <View
+      style={[
+        { width: w, height: h, alignItems: "center", justifyContent: "center" },
+        style,
+      ]}
+    >
       <Canvas
         pointerEvents="none"
-        style={{ position: "absolute", left: -PAD, top: -PAD, width: w + PAD * 2, height: h + PAD * 2 }}
+        style={{
+          position: "absolute",
+          left: -PAD,
+          top: -PAD,
+          width: w + PAD * 2,
+          height: h + PAD * 2,
+        }}
       >
         {/* 본체 + 바깥 그림자 */}
         <RoundedRect x={x} y={y} width={w} height={h} r={r} color={fill}>
@@ -117,7 +141,11 @@ export default function Glass({ kind, style, children, onPress }: Props) {
             <RadialGradient
               c={spot}
               r={Math.max(w, h) * 0.5}
-              colors={["rgba(255,255,255,0.6)", "rgba(255,255,255,0.12)", "rgba(255,255,255,0)"]}
+              colors={[
+                "rgba(255,255,255,0.6)",
+                "rgba(255,255,255,0.12)",
+                "rgba(255,255,255,0)",
+              ]}
               positions={[0, 0.5, 1]}
             />
           </RoundedRect>
@@ -130,7 +158,15 @@ export default function Glass({ kind, style, children, onPress }: Props) {
           </RoundedRect>
 
           {/* 두께감: 위 밝은 선, 아래 어두운 선 */}
-          <RoundedRect x={x} y={y} width={w} height={h} r={r} style="stroke" strokeWidth={2}>
+          <RoundedRect
+            x={x}
+            y={y}
+            width={w}
+            height={h}
+            r={r}
+            style="stroke"
+            strokeWidth={2}
+          >
             <LinearGradient
               start={vec(0, y)}
               end={vec(0, y + h)}
@@ -170,7 +206,10 @@ export default function Glass({ kind, style, children, onPress }: Props) {
 
   if (!onPress) return body;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.97 : 1 }] })}
+    >
       {body}
     </Pressable>
   );
