@@ -1,0 +1,12 @@
+{
+  "model_version": "voice-learned-early-dual-v1",
+  "llm_enabled": false,
+  "encoder_finetuning_enabled": false,
+  "files": {
+    "base/model.joblib": "58a67cc9bb631cd0d2075555d3836a2a10ccebb89afa267fa7a4eddbef63e37a",
+    "base/manifest.json": "39529cbb51b80d87a06e6047f7fa231223563972b189e5378d6b01ca64f58da6",
+    "stage_policy.json": "a008fc6a5b422274051a2899bea76cdb08ba8b7774fe6a069241fa659dc2193d",
+    "learned/model_dual/head.joblib": "5cd60f364c2143111b531bbfc5941fc00355b8c685ff8729bb7d31693b02b577",
+    "learned/model_dual/policy.json": "1836e9a3873b994921f66f554a719564693205ae8361e3845c7b6dcf7dd24d9a"
+  }
+}

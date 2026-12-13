@@ -1,0 +1,6 @@
+# Install in the same environment as the backend; no LLM/LoRA needed.
+torch>=2.6,<3
+transformers==4.57.6
+numpy>=2,<3
+joblib>=1.4
+scikit-learn==1.9.0

@@ -125,6 +125,8 @@ celerybeat.pid
 # Environments
 .env
 .venv
+.venv-llm/
+.venv-stt/
 env/
 venv/
 ENV/
@@ -160,11 +162,35 @@ cython_debug/
 #  be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
 #  and can be added to the global gitignore or merged into this file.  For a more nuclear
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
-#.idea/
+.idea/
 
 
 # Local FSS source media, metadata, audio, transcripts and run statistics
 /data/voice_phishing/
 /data/fss_stt_review.zip
 /data/fss_qwen_*.zip
+/data/25.금융분야 고객상담 데이터/
+/data/자유대화 음성(일반남녀)/
+/data/voice_comparison/
+/models/voice/experiments/
+/models/voice/tests/
+/data/KorCCVi/
 
+# Backend runtime data (analysis database and uploaded audio)
+/backend/api_server/storage/
+
+/backend/api_server/tests/
+
+# Downloaded historical ranking; setup_final_model verifies the pinned checksum.
+/models/url/models/reputation/*.csv
+/models/url/models/reputation/*.download
+
+# Offline CV inputs, experimental models and isolated research environment.
+/data/url_html/
+/.venv-cv/
+# Mobile dependencies and generated Expo files
+/frontend/mobile/node_modules/
+/frontend/mobile/.expo/
+/frontend/mobile/expo-env.d.ts
+
+tests/

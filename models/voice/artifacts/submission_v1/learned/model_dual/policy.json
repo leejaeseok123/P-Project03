@@ -1,0 +1,11 @@
+{
+  "model_version": "voice-learned-early-dual-v1",
+  "mode": "attention_and_emergency",
+  "head_sha256": "5cd60f364c2143111b531bbfc5941fc00355b8c685ff8729bb7d31693b02b577",
+  "baseline_model_sha256": "58a67cc9bb631cd0d2075555d3836a2a10ccebb89afa267fa7a4eddbef63e37a",
+  "baseline_policy_sha256": "a008fc6a5b422274051a2899bea76cdb08ba8b7774fe6a069241fa659dc2193d",
+  "caution_threshold": 0.2178678959608078,
+  "emergency_threshold": 0.3137381374835968,
+  "selected_name": "aux0_top1_epoch100",
+  "selection_sha256": "4cf9188820f369390e7172350da2a5bae3deaa42a54cdfd438b2ce6f0ba2411b"
+}

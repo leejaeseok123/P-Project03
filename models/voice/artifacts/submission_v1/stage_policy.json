@@ -1,0 +1,14 @@
+{
+  "stage_policy_version": "three-stage-early-actions-v1",
+  "model_version": "voice-final-v1",
+  "model_sha256": "58a67cc9bb631cd0d2075555d3836a2a10ccebb89afa267fa7a4eddbef63e37a",
+  "caution_threshold": 0.34515368938446045,
+  "emergency_threshold": 0.31343773007392883,
+  "normal_attention_budget": 0.1,
+  "threshold_sources": "dev only; stages latch per call; different score sources for caution and emergency",
+  "protocol_sha256": "a6f8cce236542a60f3a9987ef80554fa8667c76eff44329fe53e0d3fd3ae31aa",
+  "early_actions_enabled": true,
+  "early_action_version": "early-actions-v1",
+  "rules_sha256": "174b41b4977e3b01a0016575fc8c2b7d93f99b0fffea29385aafd38b0f084878",
+  "source_score_policy_sha256": "48827e900a8c3c9e773b73ac2644457b9eb10359be316c70f9d54cb4ffc36a56"
+}

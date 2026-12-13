@@ -1,0 +1,70 @@
+{
+  "model_version": "voice-final-v1",
+  "variant": "linear_top3_greet",
+  "operating": "recall100",
+  "source_model_sha256": "9f3a900d9db21e35f4aa6aab3d442638f8e29a773b06c45fc335701162aee1fe",
+  "source_protocol_sha256": "b3a6a98194a9d31ddf622da6b02138887b625059ed397a8cef1e194e2098ce6e",
+  "source_frozen_selection_sha256": "cd4f1429dcbf4a2e5ba475df23244d184520b251feb8031ea27790a14adc92d7",
+  "model_sha256": "58a67cc9bb631cd0d2075555d3836a2a10ccebb89afa267fa7a4eddbef63e37a",
+  "encoder": {
+    "model": "skt/A.X-Encoder-base",
+    "revision": "9708f9c404ace91efd25c06fac2d73413616f4ef",
+    "pooling": "content-token mean, then L2 normalization",
+    "dtype": "float32",
+    "implementation": "FrozenAX-v1"
+  },
+  "threshold": 0.31343773007392883,
+  "window_sentences": 3,
+  "pool_k": 3,
+  "selection_reason": "User prioritized minimizing missed phishing calls; lowest FN among the latest 12 variants under their pre-fixed dev Recall100 policies",
+  "selection_status": "Final variant chosen AFTER comparison of test results. Threshold and weights unchanged. Observed test metrics are development evidence, not independent final validation.",
+  "observed_results": {
+    "variant": "linear_top3_greet",
+    "operating": "recall100",
+    "dev_choice": {
+      "candidate": 2,
+      "l2": 0.0001,
+      "epoch": 200,
+      "operating": "recall100",
+      "threshold": 0.31343773007392883,
+      "TP": 153,
+      "FN": 0,
+      "FP": 14,
+      "recall": 1.0,
+      "fpr": 0.06930693069306931
+    },
+    "phishing_calls": 153,
+    "normal_calls": 202,
+    "final_recall": 0.9738562091503268,
+    "final_fn": 4,
+    "final_precision": 0.8922155688622755,
+    "normal_final_fpr": 0.0891089108910891,
+    "normal_final_fp": 18,
+    "ever_recall": 0.9803921568627451,
+    "ever_fn": 3,
+    "normal_ever_fpr": 0.09405940594059406,
+    "normal_ever_fp": 19,
+    "recall_by_half_sentence_count": 0.9084967320261438,
+    "ever_precision": 0.8875739644970414,
+    "first_alert_all_topk_evidence_pure_greetings": 0,
+    "phishing_greeting_only_alerts": 0,
+    "normal_greeting_only_alerts": 0,
+    "median_first_alert_step_detected_phishing": 3.0
+  },
+  "training_partitions": {
+    "train": {
+      "1": 456,
+      "0": 607
+    },
+    "dev": {
+      "1": 153,
+      "0": 202
+    },
+    "test": {
+      "1": 153,
+      "0": 202
+    }
+  },
+  "api_status": "Submission API uses local faster-whisper and this fixed model with learned dual head and early-action stages; see release.json",
+  "dependency": "Classifier bundle plus pinned A.X encoder weights (Hugging Face cache/download) are required for text inference"
+}

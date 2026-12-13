@@ -1,0 +1,49 @@
+{
+  "source": {
+    "source": "https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt",
+    "http_headers": {
+      "date": "Tue, 08 Dec 2026 06:04:18 GMT",
+      "last-modified": null,
+      "etag": "W/\"a827d32df1eb121ac89d8af1fba2e4b3a399906de8496a903541161c183a8b87\""
+    },
+    "raw_sha256": "6220961d4be67411fdae1b8099b42c3f89297967ed60e90fb78c5917f0da03c1",
+    "metadata_sha256": "e62345e11f5d1ed8f5ed891402944cf4aa1d7fd5ca8cba9414f0a4559b1b1a2d",
+    "rows": 300,
+    "label_semantics": "Vendor-provided positive feed; not independently verified and supplies no benign cohort",
+    "target_urls_visited": false,
+    "used_for_training_or_selection": false
+  },
+  "model_selected_before_feed_prediction": true,
+  "exclusions": {
+    "development_domain": 91,
+    "studied_test_domain": 123,
+    "duplicate": 0,
+    "invalid": 0
+  },
+  "methods": {
+    "previous_17_features": {
+      "evaluated": 86,
+      "flagged": 47,
+      "vendor_positive_detection_rate": 0.5465116279069767,
+      "unique_domains": 72,
+      "first_url_per_domain_flagged": 37,
+      "model_sha256": "e5a0d6128118ce6e3578c3812aee73c0dca9a8fe8cd6bcaf48e55f26368ffc85"
+    },
+    "enhanced_rank_deep": {
+      "evaluated": 86,
+      "flagged": 56,
+      "vendor_positive_detection_rate": 0.6511627906976745,
+      "unique_domains": 72,
+      "first_url_per_domain_flagged": 47,
+      "model_sha256": "418e2822fd75a0c83b14505004cb17ac491faa4a2916a3cb6800e89fd0b590be"
+    }
+  },
+  "html_and_target_requests": false,
+  "limitations": [
+    "Positive-only vendor feed: no FPR or balanced accuracy can be measured.",
+    "Vendor labels were not independently verified. Source update timing/coverage can differ.",
+    "Known development and previously studied test domains are excluded.",
+    "URL-level results are clustered by domain; one-per-domain counts are also shown.",
+    "No model or threshold was selected or adjusted using this feed."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "validated": true,
+  "report_sha256": "6ad3c00edd47b7488c0801b605d4e6b5e6c7629b00f97c77549b1f0112d43600",
+  "development_oof_rows": 443191,
+  "reserved_test_rows": 113957,
+  "checks": [
+    "5 disjoint domain/page/URL groups; fit/calibration/evaluation/test",
+    "OOF coverage exactly once",
+    "Confusion counts recomputed from saved predictions",
+    "Mean and sample SD independently recomputed",
+    "Fold models and experiment source hashes unchanged",
+    "Existing serving model checksum unchanged"
+  ],
+  "serving_model_sha256": "418e2822fd75a0c83b14505004cb17ac491faa4a2916a3cb6800e89fd0b590be"
+}

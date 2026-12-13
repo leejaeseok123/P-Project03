@@ -1,0 +1,3 @@
+# Keep model serialization and the packaged public-suffix snapshot reproducible.
+xgboost==3.4.1
+tldextract==5.4.0

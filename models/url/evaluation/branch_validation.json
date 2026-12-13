@@ -1,0 +1,31 @@
+{
+  "branch": "feature/url-detection-final",
+  "base_develop": "83c9f55d586987ea79a18ae058eec7cc7e8d75bb",
+  "default_url_model": "enhanced_rank_deep",
+  "one_time_setup": "python -m llm.url.setup_final_model",
+  "tests": {
+    "command": "python -m unittest discover -s tests -p 'test_url_*.py' -v",
+    "passed": 21,
+    "skipped": 0
+  },
+  "api_checks": [
+    "Final model selected by default",
+    "Google/Naver/example.com root slash invariance and low risk",
+    "Explicit URL_MODEL_VERSION=v2 rollback",
+    "Unsupported scheme rejected"
+  ],
+  "scope": "URL runtime, selected model/config, snapshot installer, focused tests and aggregate evaluation only",
+  "live_gpu_or_app_updated": false,
+  "existing_shared_app_warning": "SMS artifact sklearn 1.9.0 vs test environment 1.6.1 warning observed; SMS was not exercised or changed.",
+  "files_sha256": {
+    "llm/url/model_runtime.py": "4a21e53c61f6e8fc9e4b1020d19976d06ffb2ec754218a5f1f6a52ee16147f1a",
+    "llm/url/service.py": "f29d4bea6387042f88faf410be0ee814c3baceba1ce1433c62fb0a14d5250090",
+    "llm/url/url_features_v3.py": "310bb5540c65debf5d3f499179f8d347208c623d3f5058c113cded6b3b6d1df2",
+    "llm/url/url_features_v4.py": "7c76718f0f2120ce0676530e087b6ad25d2d83a473586c199351d329ddb7ffb3",
+    "llm/url/reputation.py": "2123382e0d00f3898b623df17656159c25ca54af8830baa8bf938f570931cc22",
+    "llm/url/setup_final_model.py": "b554de7d57d575557bf545bd7006fa6cb5541f7ea6a10e1ae20d06e4ff77c22d",
+    "llm/url/models/final/enhanced_rank_deep.json": "418e2822fd75a0c83b14505004cb17ac491faa4a2916a3cb6800e89fd0b590be",
+    "llm/url/models/final/enhanced_rank_deep_config.json": "fc353ba2e49d9208bea025c96cabc94033d34384deee7bfed5db9c44f10bccc3",
+    "llm/url/models/reputation/snapshot.json": "5cb38c78ce8fba98ce920dcf57afdaf1d901ee08c8277d74557d0a53d759b975"
+  }
+}
