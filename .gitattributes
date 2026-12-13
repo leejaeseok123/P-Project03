@@ -1,0 +1,6 @@
+# Preserve the exact source/report bytes recorded in the CV provenance audit.
+llm/url/cross_validate.py text eol=lf
+llm/url/train_normalization.py text eol=lf
+llm/url/train_recent_urls.py text eol=lf
+llm/url/evaluation/group_cv_20261209.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+llm/url/evaluation/group_cv_20261209_audit.json -text whitespace=trailing-space,space-before-tab,cr-at-eol

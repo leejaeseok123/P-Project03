@@ -1,6 +1,6 @@
 from urllib.parse import urlsplit
 
-from .predict_url_v2 import predict_url
+from .model_runtime import predict_url
 from .url_features_v2 import extract_features_v2
 
 
@@ -59,6 +59,9 @@ def analyze_url(request_id: str, url: str) -> dict:
         "summary": summaries[risk_level],
         "reasons": suspicious_features if risk_level != "low" else [],
         "details": {
+            "model_version": prediction["model_version"],
+            "preprocessing_version": prediction["preprocessing_version"],
+            "decision_threshold": threshold,
             "domain": domain,
             "blacklisted": None,
             "suspicious_features": suspicious_features,

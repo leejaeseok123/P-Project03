@@ -1,0 +1,1716 @@
+{
+  "status": "completed",
+  "experiment": "5-fold grouped CV with inner grouped threshold calibration",
+  "model": "enhanced_rank_deep",
+  "parameters": {
+    "n_estimators": 500,
+    "max_depth": 7,
+    "learning_rate": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "eval_metric": "logloss",
+    "objective": "binary:logistic",
+    "tree_method": "hist",
+    "random_state": 42,
+    "n_jobs": 2
+  },
+  "features": [
+    "URLLength",
+    "DomainLength",
+    "PathLength",
+    "QueryLength",
+    "IsDomainIP",
+    "TLDLength",
+    "NoOfSubDomain",
+    "NoOfLettersInURL",
+    "NoOfDigitsInURL",
+    "DigitRatioInURL",
+    "NoOfHyphens",
+    "NoOfDots",
+    "NoOfEquals",
+    "NoOfQMark",
+    "NoOfAmpersand",
+    "IsHTTPS",
+    "SchemeKnown",
+    "HostEntropy",
+    "PathEntropy",
+    "HostDigitRatio",
+    "HostHyphens",
+    "HostMaxTokenLength",
+    "HostMaxDigitRun",
+    "PathDepth",
+    "PathMaxSegmentLength",
+    "PathDigitRatio",
+    "PathDots",
+    "HasUserInfo",
+    "HasNonDefaultPort",
+    "HasPunycode",
+    "PercentEncodedCount",
+    "EncodedDelimiterCount",
+    "FragmentLength",
+    "FragmentEntropy",
+    "QueryParamCount",
+    "QueryURLCount",
+    "AuthTokenCount",
+    "FinanceTokenCount",
+    "UrgencyTokenCount",
+    "DownloadExtension",
+    "HasDoubleSlashPath",
+    "DomainLabelLengthMax",
+    "HostnameTokenCount",
+    "PathTokenCount",
+    "BrandInOtherDomainSubdomain",
+    "TrancoLogRank"
+  ],
+  "model_seed": 42,
+  "outer_split": "StratifiedGroupKFold(5, shuffle=False); joint source/label strata",
+  "inner_split": "GroupShuffleSplit(20% groups), seed 4200+fold; final seed 4300",
+  "grouping": "Connected components of registered domain, non-null page SHA256 and canonical URL SHA256",
+  "development": {
+    "rows": 443191,
+    "domains": 181524,
+    "source_labels": [
+      {
+        "source": "Kaggle",
+        "label": 0,
+        "n": 25268
+      },
+      {
+        "source": "Kaggle",
+        "label": 1,
+        "n": 25846
+      },
+      {
+        "source": "PhiUSIIL",
+        "label": 0,
+        "n": 25304
+      },
+      {
+        "source": "PhiUSIIL",
+        "label": 1,
+        "n": 26246
+      },
+      {
+        "source": "PhreshPhish",
+        "label": 0,
+        "n": 175731
+      },
+      {
+        "source": "PhreshPhish",
+        "label": 1,
+        "n": 164796
+      }
+    ]
+  },
+  "reserved_test": {
+    "rows": 113957,
+    "domains": 71850,
+    "source_labels": [
+      {
+        "source": "Kaggle",
+        "label": 0,
+        "n": 4490
+      },
+      {
+        "source": "Kaggle",
+        "label": 1,
+        "n": 4055
+      },
+      {
+        "source": "PhiUSIIL",
+        "label": 0,
+        "n": 4515
+      },
+      {
+        "source": "PhiUSIIL",
+        "label": 1,
+        "n": 3684
+      },
+      {
+        "source": "PhreshPhish",
+        "label": 0,
+        "n": 59517
+      },
+      {
+        "source": "PhreshPhish",
+        "label": 1,
+        "n": 37696
+      }
+    ]
+  },
+  "development_rows_purged_for_test_component_overlap": 0,
+  "largest_development_group_rows": 19741,
+  "frozen_cache": {
+    "identity": {
+      "archive_sha256": "d9b41151836121e960971ad77492f0d62014c924f9ed11486c902c714d7f6dfa",
+      "metadata_manifest_sha256": "fc3a56227dadd81b813a3ffd532618afab1dd55d20a89413ad94e1868118c6c7",
+      "ranking_sha256": "1c13122071f18e8d345407f6fa11ab9efd73f53eb102c4598f41fb84490e8397",
+      "columns": [
+        "URLLength",
+        "DomainLength",
+        "PathLength",
+        "QueryLength",
+        "IsDomainIP",
+        "TLDLength",
+        "NoOfSubDomain",
+        "NoOfLettersInURL",
+        "NoOfDigitsInURL",
+        "DigitRatioInURL",
+        "NoOfHyphens",
+        "NoOfDots",
+        "NoOfEquals",
+        "NoOfQMark",
+        "NoOfAmpersand",
+        "IsHTTPS",
+        "SchemeKnown",
+        "HostEntropy",
+        "PathEntropy",
+        "HostDigitRatio",
+        "HostHyphens",
+        "HostMaxTokenLength",
+        "HostMaxDigitRun",
+        "PathDepth",
+        "PathMaxSegmentLength",
+        "PathDigitRatio",
+        "PathDots",
+        "HasUserInfo",
+        "HasNonDefaultPort",
+        "HasPunycode",
+        "PercentEncodedCount",
+        "EncodedDelimiterCount",
+        "FragmentLength",
+        "FragmentEntropy",
+        "QueryParamCount",
+        "QueryURLCount",
+        "AuthTokenCount",
+        "FinanceTokenCount",
+        "UrgencyTokenCount",
+        "DownloadExtension",
+        "HasDoubleSlashPath",
+        "DomainLabelLengthMax",
+        "HostnameTokenCount",
+        "PathTokenCount",
+        "BrandInOtherDomainSubdomain",
+        "TrancoLogRank"
+      ],
+      "feature_source_sha256": {
+        "url_features_v2.py": "de39ac8d77163d29c2ed6062c8cfbd35bc1852d5391187705725975460c44416",
+        "url_features_v3.py": "310bb5540c65debf5d3f499179f8d347208c623d3f5058c113cded6b3b6d1df2",
+        "url_features_v4.py": "7c76718f0f2120ce0676530e087b6ad25d2d83a473586c199351d329ddb7ffb3",
+        "reputation.py": "2123382e0d00f3898b623df17656159c25ca54af8830baa8bf938f570931cc22"
+      }
+    },
+    "rows": 785988,
+    "invalid": {
+      "old_train:label_0": 192,
+      "old_train:label_1": 63,
+      "old_val:label_0": 16,
+      "old_val:label_1": 14,
+      "old_test:label_0": 24,
+      "old_test:label_1": 6,
+      "phresh_train:label_1": 6
+    },
+    "features_sha256": "cbe838a449da21a2afa55cca8d2ba73dca9f0bf4671910475d31c28c4afb19f0",
+    "metadata_sha256": "ea34f6323400ff0302f2c77259a516740ce4a8753f23a9faef99fa4bb7f86c28",
+    "contents": "Numeric URL features and split metadata only; no URLs, HTML or executable objects"
+  },
+  "previous_report_sha256": "26ed6b8ecbb384b2892785566ad2af7c663da17dd1f4f9fcd0901ac163295b8d",
+  "fold_assignment_sha256": "a2530a92ee8423b172913af3c83531a5f196f292e40860180f98ceaa3b8bda41",
+  "pre_fit_plan_code_sha256": {
+    "cross_validate.py": "0fa4b938236eda0799fa42b06958af2b32e5b04114d1f1d7f450d0930d8b0975",
+    "train_recent_urls.py": "246fff099efc9e841a24ff54e534cce760c569aab004757f27e8c7e6d324d252",
+    "train_normalization.py": "f3304819f9ccf0319fe965aa8f4394818f4aec257382c4f6913b198ffa79fe51"
+  },
+  "code_sha256": {
+    "cross_validate.py": "b9085f79f9ad6529e36adb1de7fd929857451d1bf482082c95e735ef34a81f8b",
+    "train_recent_urls.py": "246fff099efc9e841a24ff54e534cce760c569aab004757f27e8c7e6d324d252",
+    "train_normalization.py": "f3304819f9ccf0319fe965aa8f4394818f4aec257382c4f6913b198ffa79fe51"
+  },
+  "package_versions": {
+    "xgboost": "3.4.1",
+    "scikit-learn": "1.6.1",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
+    "pyarrow": "26.0.1"
+  },
+  "threshold_policy": "Minimum inner-calibration cutoff satisfying <=5% benign FPR in EACH source; no outer/test tuning",
+  "folds": [
+    {
+      "threshold": 0.7620623707771302,
+      "fit": {
+        "rows": 262882,
+        "domains": 116162,
+        "source_labels": [
+          {
+            "source": "Kaggle",
+            "label": 0,
+            "n": 16958
+          },
+          {
+            "source": "Kaggle",
+            "label": 1,
+            "n": 15791
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 0,
+            "n": 16220
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 1,
+            "n": 14161
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 0,
+            "n": 116952
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 1,
+            "n": 82800
+          }
+        ]
+      },
+      "calibration": {
+        "rows": 91671,
+        "domains": 29041,
+        "source_labels": [
+          {
+            "source": "Kaggle",
+            "label": 0,
+            "n": 3256
+          },
+          {
+            "source": "Kaggle",
+            "label": 1,
+            "n": 4885
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 0,
+            "n": 4024
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 1,
+            "n": 6836
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 0,
+            "n": 23633
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 1,
+            "n": 49037
+          }
+        ]
+      },
+      "evaluation": {
+        "rows": 88638,
+        "domains": 36321,
+        "source_labels": [
+          {
+            "source": "Kaggle",
+            "label": 0,
+            "n": 5054
+          },
+          {
+            "source": "Kaggle",
+            "label": 1,
+            "n": 5170
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 0,
+            "n": 5060
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 1,
+            "n": 5249
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 0,
+            "n": 35146
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 1,
+            "n": 32959
+          }
+        ]
+      },
+      "calibration_metrics": {
+        "samples": 91671,
+        "tn": 29660,
+        "fp": 1253,
+        "fn": 17543,
+        "tp": 43215,
+        "accuracy": 0.7949624199583293,
+        "precision": 0.9718224341099218,
+        "recall": 0.7112643602488561,
+        "fpr": 0.040533109047973345,
+        "f1": 0.8213749453557105,
+        "roc_auc": 0.9265185407547172,
+        "by_source": {
+          "Kaggle": {
+            "samples": 8141,
+            "tn": 3094,
+            "fp": 162,
+            "fn": 3146,
+            "tp": 1739,
+            "accuracy": 0.5936617123203538,
+            "precision": 0.9147816938453446,
+            "recall": 0.35598771750255886,
+            "fpr": 0.049754299754299756,
+            "f1": 0.5125257883878573,
+            "roc_auc": 0.7875360565739278
+          },
+          "PhiUSIIL": {
+            "samples": 10860,
+            "tn": 4008,
+            "fp": 16,
+            "fn": 2382,
+            "tp": 4454,
+            "accuracy": 0.7791896869244935,
+            "precision": 0.996420581655481,
+            "recall": 0.6515506143943827,
+            "fpr": 0.003976143141153081,
+            "f1": 0.7879002299663895,
+            "roc_auc": 0.9444952941799176
+          },
+          "PhreshPhish": {
+            "samples": 72670,
+            "tn": 22558,
+            "fp": 1075,
+            "fn": 12015,
+            "tp": 37022,
+            "accuracy": 0.8198706481354067,
+            "precision": 0.9717825550568286,
+            "recall": 0.754980932765055,
+            "fpr": 0.04548724241526679,
+            "f1": 0.8497716161314757,
+            "roc_auc": 0.9387516550612208
+          }
+        }
+      },
+      "metrics": {
+        "samples": 88638,
+        "tn": 43574,
+        "fp": 1686,
+        "fn": 22875,
+        "tp": 20503,
+        "accuracy": 0.7229066540310025,
+        "precision": 0.9240164045247645,
+        "recall": 0.47265895154225646,
+        "fpr": 0.03725143614670791,
+        "f1": 0.6254060731770555,
+        "roc_auc": 0.7289995025590436,
+        "by_source": {
+          "Kaggle": {
+            "samples": 10224,
+            "tn": 4834,
+            "fp": 220,
+            "fn": 2708,
+            "tp": 2462,
+            "accuracy": 0.7136150234741784,
+            "precision": 0.9179716629381058,
+            "recall": 0.4762088974854932,
+            "fpr": 0.04352987732489118,
+            "f1": 0.6271013754457463,
+            "roc_auc": 0.878147859978767
+          },
+          "PhiUSIIL": {
+            "samples": 10309,
+            "tn": 5040,
+            "fp": 20,
+            "fn": 1249,
+            "tp": 4000,
+            "accuracy": 0.8769036763992628,
+            "precision": 0.9950248756218906,
+            "recall": 0.7620499142693846,
+            "fpr": 0.003952569169960474,
+            "f1": 0.8630920271873989,
+            "roc_auc": 0.9697143894150363
+          },
+          "PhreshPhish": {
+            "samples": 68105,
+            "tn": 33700,
+            "fp": 1446,
+            "fn": 18918,
+            "tp": 14041,
+            "accuracy": 0.7009911166581014,
+            "precision": 0.906631368244334,
+            "recall": 0.4260141387784824,
+            "fpr": 0.041142662038354295,
+            "f1": 0.579655699128927,
+            "roc_auc": 0.6594154875901224
+          }
+        }
+      },
+      "inner_split_seed": 4201,
+      "group_leakage": false,
+      "fold": 1,
+      "elapsed_seconds": 39.782450300001074,
+      "model_sha256": "e70db5f2c3b12fab932aae7086bbdcb3c7d100e7d076599ee2581a1cf009d02c"
+    },
+    {
+      "threshold": 0.7342241406440736,
+      "fit": {
+        "rows": 298425,
+        "domains": 116169,
+        "source_labels": [
+          {
+            "source": "Kaggle",
+            "label": 0,
+            "n": 16875
+          },
+          {
+            "source": "Kaggle",
+            "label": 1,
+            "n": 15727
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 0,
+            "n": 16115
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 1,
+            "n": 18023
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 0,
+            "n": 114560
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 1,
+            "n": 117125
+          }
+        ]
+      },
+      "calibration": {
+        "rows": 56128,
+        "domains": 29043,
+        "source_labels": [
+          {
+            "source": "Kaggle",
+            "label": 0,
+            "n": 3340
+          },
+          {
+            "source": "Kaggle",
+            "label": 1,
+            "n": 4950
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 0,
+            "n": 4128
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 1,
+            "n": 2974
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 0,
+            "n": 26024
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 1,
+            "n": 14712
+          }
+        ]
+      },
+      "evaluation": {
+        "rows": 88638,
+        "domains": 36312,
+        "source_labels": [
+          {
+            "source": "Kaggle",
+            "label": 0,
+            "n": 5053
+          },
+          {
+            "source": "Kaggle",
+            "label": 1,
+            "n": 5169
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 0,
+            "n": 5061
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 1,
+            "n": 5249
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 0,
+            "n": 35147
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 1,
+            "n": 32959
+          }
+        ]
+      },
+      "calibration_metrics": {
+        "samples": 56128,
+        "tn": 32121,
+        "fp": 1371,
+        "fn": 8417,
+        "tp": 14219,
+        "accuracy": 0.8256128848346637,
+        "precision": 0.9120590121872996,
+        "recall": 0.6281586852800848,
+        "fpr": 0.04093514869222501,
+        "f1": 0.7439439125202741,
+        "roc_auc": 0.9133655015679,
+        "by_source": {
+          "Kaggle": {
+            "samples": 8290,
+            "tn": 3173,
+            "fp": 167,
+            "fn": 3118,
+            "tp": 1832,
+            "accuracy": 0.6037394451145959,
+            "precision": 0.9164582291145573,
+            "recall": 0.3701010101010101,
+            "fpr": 0.05,
+            "f1": 0.5272701108073105,
+            "roc_auc": 0.7911527550958689
+          },
+          "PhiUSIIL": {
+            "samples": 7102,
+            "tn": 4109,
+            "fp": 19,
+            "fn": 596,
+            "tp": 2378,
+            "accuracy": 0.91340467473951,
+            "precision": 0.9920734251147267,
+            "recall": 0.7995965030262273,
+            "fpr": 0.004602713178294574,
+            "f1": 0.8854961832061069,
+            "roc_auc": 0.9884024758501327
+          },
+          "PhreshPhish": {
+            "samples": 40736,
+            "tn": 24839,
+            "fp": 1185,
+            "fn": 4703,
+            "tp": 10009,
+            "accuracy": 0.8554595443833464,
+            "precision": 0.8941397177059138,
+            "recall": 0.6803289831430125,
+            "fpr": 0.045534890869966184,
+            "f1": 0.7727167451555624,
+            "roc_auc": 0.9269311570137208
+          }
+        }
+      },
+      "metrics": {
+        "samples": 88638,
+        "tn": 43416,
+        "fp": 1845,
+        "fn": 12842,
+        "tp": 30535,
+        "accuracy": 0.8343035718314944,
+        "precision": 0.9430203829524397,
+        "recall": 0.7039444867095466,
+        "fpr": 0.040763571286538076,
+        "f1": 0.8061301265889621,
+        "roc_auc": 0.9172051437587585,
+        "by_source": {
+          "Kaggle": {
+            "samples": 10222,
+            "tn": 4782,
+            "fp": 271,
+            "fn": 2662,
+            "tp": 2507,
+            "accuracy": 0.713069849344551,
+            "precision": 0.902447804175666,
+            "recall": 0.4850067711356162,
+            "fpr": 0.053631506036018205,
+            "f1": 0.63092991065811,
+            "roc_auc": 0.8881600249198314
+          },
+          "PhiUSIIL": {
+            "samples": 10310,
+            "tn": 5044,
+            "fp": 17,
+            "fn": 2018,
+            "tp": 3231,
+            "accuracy": 0.8026188166828322,
+            "precision": 0.9947660098522167,
+            "recall": 0.6155458182510954,
+            "fpr": 0.00335901995653033,
+            "f1": 0.7605037071907732,
+            "roc_auc": 0.9205640133032746
+          },
+          "PhreshPhish": {
+            "samples": 68106,
+            "tn": 33590,
+            "fp": 1557,
+            "fn": 8162,
+            "tp": 24797,
+            "accuracy": 0.8572959797962001,
+            "precision": 0.9409197844729453,
+            "recall": 0.7523589914742559,
+            "fpr": 0.044299655731641394,
+            "f1": 0.8361404751066377,
+            "roc_auc": 0.9238684191645853
+          }
+        }
+      },
+      "inner_split_seed": 4202,
+      "group_leakage": false,
+      "fold": 2,
+      "elapsed_seconds": 42.0926346999986,
+      "model_sha256": "a13105c07eef31330551c3519156b4dfa619cec91f8dbf98ab9d3f214ea6f3e8"
+    },
+    {
+      "threshold": 0.7612314820289613,
+      "fit": {
+        "rows": 296174,
+        "domains": 116145,
+        "source_labels": [
+          {
+            "source": "Kaggle",
+            "label": 0,
+            "n": 16313
+          },
+          {
+            "source": "Kaggle",
+            "label": 1,
+            "n": 17258
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 0,
+            "n": 16193
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 1,
+            "n": 17484
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 0,
+            "n": 113837
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 1,
+            "n": 115089
+          }
+        ]
+      },
+      "calibration": {
+        "rows": 58378,
+        "domains": 29037,
+        "source_labels": [
+          {
+            "source": "Kaggle",
+            "label": 0,
+            "n": 3901
+          },
+          {
+            "source": "Kaggle",
+            "label": 1,
+            "n": 3419
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 0,
+            "n": 4050
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 1,
+            "n": 3513
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 0,
+            "n": 26748
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 1,
+            "n": 16747
+          }
+        ]
+      },
+      "evaluation": {
+        "rows": 88639,
+        "domains": 36342,
+        "source_labels": [
+          {
+            "source": "Kaggle",
+            "label": 0,
+            "n": 5054
+          },
+          {
+            "source": "Kaggle",
+            "label": 1,
+            "n": 5169
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 0,
+            "n": 5061
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 1,
+            "n": 5249
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 0,
+            "n": 35146
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 1,
+            "n": 32960
+          }
+        ]
+      },
+      "calibration_metrics": {
+        "samples": 58378,
+        "tn": 33556,
+        "fp": 1143,
+        "fn": 6785,
+        "tp": 16894,
+        "accuracy": 0.8641954160814005,
+        "precision": 0.9366302600210678,
+        "recall": 0.7134591832425355,
+        "fpr": 0.0329404305599585,
+        "f1": 0.8099530156294947,
+        "roc_auc": 0.9404668344659451,
+        "by_source": {
+          "Kaggle": {
+            "samples": 7320,
+            "tn": 3706,
+            "fp": 195,
+            "fn": 1681,
+            "tp": 1738,
+            "accuracy": 0.7437158469945355,
+            "precision": 0.8991205380237972,
+            "recall": 0.5083357706931851,
+            "fpr": 0.04998718277364778,
+            "f1": 0.6494768310911808,
+            "roc_auc": 0.9023499422943652
+          },
+          "PhiUSIIL": {
+            "samples": 7563,
+            "tn": 4040,
+            "fp": 10,
+            "fn": 567,
+            "tp": 2946,
+            "accuracy": 0.9237075234695227,
+            "precision": 0.996617050067659,
+            "recall": 0.838599487617421,
+            "fpr": 0.0024691358024691358,
+            "f1": 0.9108053795022415,
+            "roc_auc": 0.9966906692250653
+          },
+          "PhreshPhish": {
+            "samples": 43495,
+            "tn": 25810,
+            "fp": 938,
+            "fn": 4537,
+            "tp": 12210,
+            "accuracy": 0.8741234624669503,
+            "precision": 0.9286583510800122,
+            "recall": 0.729085806413089,
+            "fpr": 0.035068042470465084,
+            "f1": 0.81685900652283,
+            "roc_auc": 0.932241256185116
+          }
+        }
+      },
+      "metrics": {
+        "samples": 88639,
+        "tn": 43815,
+        "fp": 1446,
+        "fn": 13670,
+        "tp": 29708,
+        "accuracy": 0.829465585126186,
+        "precision": 0.9535854143930154,
+        "recall": 0.6848632947577112,
+        "fpr": 0.03194803473188838,
+        "f1": 0.7971877851124349,
+        "roc_auc": 0.9215701140596592,
+        "by_source": {
+          "Kaggle": {
+            "samples": 10223,
+            "tn": 4855,
+            "fp": 199,
+            "fn": 2840,
+            "tp": 2329,
+            "accuracy": 0.7027291401741171,
+            "precision": 0.9212816455696202,
+            "recall": 0.4505707100019346,
+            "fpr": 0.039374752671151564,
+            "f1": 0.6051708457840718,
+            "roc_auc": 0.8845394674639067
+          },
+          "PhiUSIIL": {
+            "samples": 10310,
+            "tn": 5037,
+            "fp": 24,
+            "fn": 807,
+            "tp": 4442,
+            "accuracy": 0.9193986420950534,
+            "precision": 0.9946260635915808,
+            "recall": 0.8462564297961517,
+            "fpr": 0.004742145820983995,
+            "f1": 0.914462171899125,
+            "roc_auc": 0.9901359256280842
+          },
+          "PhreshPhish": {
+            "samples": 68106,
+            "tn": 33923,
+            "fp": 1223,
+            "fn": 10023,
+            "tp": 22937,
+            "accuracy": 0.834875047719731,
+            "precision": 0.9493791390728477,
+            "recall": 0.6959041262135922,
+            "fpr": 0.034797701018608095,
+            "f1": 0.8031162464985995,
+            "roc_auc": 0.9111936786816879
+          }
+        }
+      },
+      "inner_split_seed": 4203,
+      "group_leakage": false,
+      "fold": 3,
+      "elapsed_seconds": 45.14778500000102,
+      "model_sha256": "67579de735f9370eed823bd99a6d77d7de9e1bbfd020674460de4c4f53c9f5ce"
+    },
+    {
+      "threshold": 0.7156912088394166,
+      "fit": {
+        "rows": 295284,
+        "domains": 116143,
+        "source_labels": [
+          {
+            "source": "Kaggle",
+            "label": 0,
+            "n": 15733
+          },
+          {
+            "source": "Kaggle",
+            "label": 1,
+            "n": 17111
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 0,
+            "n": 16233
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 1,
+            "n": 16759
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 0,
+            "n": 116762
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 1,
+            "n": 112686
+          }
+        ]
+      },
+      "calibration": {
+        "rows": 59269,
+        "domains": 29036,
+        "source_labels": [
+          {
+            "source": "Kaggle",
+            "label": 0,
+            "n": 4481
+          },
+          {
+            "source": "Kaggle",
+            "label": 1,
+            "n": 3566
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 0,
+            "n": 4010
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 1,
+            "n": 4238
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 0,
+            "n": 23823
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 1,
+            "n": 19151
+          }
+        ]
+      },
+      "evaluation": {
+        "rows": 88638,
+        "domains": 36345,
+        "source_labels": [
+          {
+            "source": "Kaggle",
+            "label": 0,
+            "n": 5054
+          },
+          {
+            "source": "Kaggle",
+            "label": 1,
+            "n": 5169
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 0,
+            "n": 5061
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 1,
+            "n": 5249
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 0,
+            "n": 35146
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 1,
+            "n": 32959
+          }
+        ]
+      },
+      "calibration_metrics": {
+        "samples": 59269,
+        "tn": 30898,
+        "fp": 1416,
+        "fn": 9545,
+        "tp": 17410,
+        "accuracy": 0.8150635239332534,
+        "precision": 0.9247848719855519,
+        "recall": 0.6458913003153404,
+        "fpr": 0.043820016092096306,
+        "f1": 0.7605775321639981,
+        "roc_auc": 0.9111080015522421,
+        "by_source": {
+          "Kaggle": {
+            "samples": 8047,
+            "tn": 4271,
+            "fp": 210,
+            "fn": 1689,
+            "tp": 1877,
+            "accuracy": 0.7640114328321114,
+            "precision": 0.8993770963104936,
+            "recall": 0.5263600673022995,
+            "fpr": 0.04686453916536487,
+            "f1": 0.6640721740668671,
+            "roc_auc": 0.9017269963801797
+          },
+          "PhiUSIIL": {
+            "samples": 8248,
+            "tn": 3995,
+            "fp": 15,
+            "fn": 857,
+            "tp": 3381,
+            "accuracy": 0.8942774005819593,
+            "precision": 0.9955830388692579,
+            "recall": 0.7977819726285984,
+            "fpr": 0.003740648379052369,
+            "f1": 0.8857741681949175,
+            "roc_auc": 0.9851248471553538
+          },
+          "PhreshPhish": {
+            "samples": 42974,
+            "tn": 22632,
+            "fp": 1191,
+            "fn": 6999,
+            "tp": 12152,
+            "accuracy": 0.8094196490901475,
+            "precision": 0.910739713707562,
+            "recall": 0.6345360555584565,
+            "fpr": 0.049993703563782896,
+            "f1": 0.7479534683326152,
+            "roc_auc": 0.8926358257175476
+          }
+        }
+      },
+      "metrics": {
+        "samples": 88638,
+        "tn": 43530,
+        "fp": 1731,
+        "fn": 14675,
+        "tp": 28702,
+        "accuracy": 0.814910083711275,
+        "precision": 0.943120954227319,
+        "recall": 0.6616870691841298,
+        "fpr": 0.038244846556638165,
+        "f1": 0.7777265953122883,
+        "roc_auc": 0.9280297621295036,
+        "by_source": {
+          "Kaggle": {
+            "samples": 10223,
+            "tn": 4842,
+            "fp": 212,
+            "fn": 2803,
+            "tp": 2366,
+            "accuracy": 0.7050767876357233,
+            "precision": 0.9177657098525989,
+            "recall": 0.4577287676533179,
+            "fpr": 0.041946972694895134,
+            "f1": 0.61081709048664,
+            "roc_auc": 0.8610305278729709
+          },
+          "PhiUSIIL": {
+            "samples": 10310,
+            "tn": 5035,
+            "fp": 26,
+            "fn": 621,
+            "tp": 4628,
+            "accuracy": 0.9372453928225024,
+            "precision": 0.994413407821229,
+            "recall": 0.881691750809678,
+            "fpr": 0.005137324639399328,
+            "f1": 0.934666262748662,
+            "roc_auc": 0.9959728500331769
+          },
+          "PhreshPhish": {
+            "samples": 68105,
+            "tn": 33653,
+            "fp": 1493,
+            "fn": 11251,
+            "tp": 21708,
+            "accuracy": 0.8128771749504442,
+            "precision": 0.9356493254601095,
+            "recall": 0.6586364877575169,
+            "fpr": 0.0424799408183008,
+            "f1": 0.7730769230769231,
+            "roc_auc": 0.9217786058382542
+          }
+        }
+      },
+      "inner_split_seed": 4204,
+      "group_leakage": false,
+      "fold": 4,
+      "elapsed_seconds": 50.57700990000012,
+      "model_sha256": "8017a8475e0780b667f7fb8b4bc0df0281e4c64c1780faf4859a9e4703ce9d39"
+    },
+    {
+      "threshold": 0.7306576967239381,
+      "fit": {
+        "rows": 282416,
+        "domains": 116256,
+        "source_labels": [
+          {
+            "source": "Kaggle",
+            "label": 0,
+            "n": 16373
+          },
+          {
+            "source": "Kaggle",
+            "label": 1,
+            "n": 16444
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 0,
+            "n": 16156
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 1,
+            "n": 16569
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 0,
+            "n": 113514
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 1,
+            "n": 103360
+          }
+        ]
+      },
+      "calibration": {
+        "rows": 72137,
+        "domains": 29064,
+        "source_labels": [
+          {
+            "source": "Kaggle",
+            "label": 0,
+            "n": 3842
+          },
+          {
+            "source": "Kaggle",
+            "label": 1,
+            "n": 4233
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 0,
+            "n": 4087
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 1,
+            "n": 4427
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 0,
+            "n": 27071
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 1,
+            "n": 28477
+          }
+        ]
+      },
+      "evaluation": {
+        "rows": 88638,
+        "domains": 36204,
+        "source_labels": [
+          {
+            "source": "Kaggle",
+            "label": 0,
+            "n": 5053
+          },
+          {
+            "source": "Kaggle",
+            "label": 1,
+            "n": 5169
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 0,
+            "n": 5061
+          },
+          {
+            "source": "PhiUSIIL",
+            "label": 1,
+            "n": 5250
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 0,
+            "n": 35146
+          },
+          {
+            "source": "PhreshPhish",
+            "label": 1,
+            "n": 32959
+          }
+        ]
+      },
+      "calibration_metrics": {
+        "samples": 72137,
+        "tn": 33530,
+        "fp": 1470,
+        "fn": 8316,
+        "tp": 28821,
+        "accuracy": 0.8643414613859739,
+        "precision": 0.951470733881351,
+        "recall": 0.7760723806446401,
+        "fpr": 0.042,
+        "f1": 0.8548674141306283,
+        "roc_auc": 0.9514255024830839,
+        "by_source": {
+          "Kaggle": {
+            "samples": 8075,
+            "tn": 3650,
+            "fp": 192,
+            "fn": 2323,
+            "tp": 1910,
+            "accuracy": 0.6885448916408669,
+            "precision": 0.9086584205518554,
+            "recall": 0.4512166312308056,
+            "fpr": 0.04997397188964081,
+            "f1": 0.6029992107340174,
+            "roc_auc": 0.8715905665716424
+          },
+          "PhiUSIIL": {
+            "samples": 8514,
+            "tn": 4071,
+            "fp": 16,
+            "fn": 417,
+            "tp": 4010,
+            "accuracy": 0.9491425886774724,
+            "precision": 0.9960258320914058,
+            "recall": 0.9058052857465553,
+            "fpr": 0.003914851969659897,
+            "f1": 0.9487755826333846,
+            "roc_auc": 0.9963068617850878
+          },
+          "PhreshPhish": {
+            "samples": 55548,
+            "tn": 25809,
+            "fp": 1262,
+            "fn": 5576,
+            "tp": 22901,
+            "accuracy": 0.8768992582991287,
+            "precision": 0.9477713860033936,
+            "recall": 0.8041928573936862,
+            "fpr": 0.04661815226626279,
+            "f1": 0.8700987841945289,
+            "roc_auc": 0.9535157735138464
+          }
+        }
+      },
+      "metrics": {
+        "samples": 88638,
+        "tn": 42739,
+        "fp": 2521,
+        "fn": 14533,
+        "tp": 28845,
+        "accuracy": 0.8075994494460615,
+        "precision": 0.9196263469999363,
+        "recall": 0.664968417169994,
+        "fpr": 0.05570039770216527,
+        "f1": 0.7718345285240287,
+        "roc_auc": 0.9293634827280688,
+        "by_source": {
+          "Kaggle": {
+            "samples": 10222,
+            "tn": 4775,
+            "fp": 278,
+            "fn": 2882,
+            "tp": 2287,
+            "accuracy": 0.6908628448444532,
+            "precision": 0.8916179337231969,
+            "recall": 0.4424453472625266,
+            "fpr": 0.0550168216900851,
+            "f1": 0.591414533229894,
+            "roc_auc": 0.8758276220601
+          },
+          "PhiUSIIL": {
+            "samples": 10311,
+            "tn": 5051,
+            "fp": 10,
+            "fn": 762,
+            "tp": 4488,
+            "accuracy": 0.9251285035399088,
+            "precision": 0.9977767896843042,
+            "recall": 0.8548571428571429,
+            "fpr": 0.0019758940920766646,
+            "f1": 0.9208042675420599,
+            "roc_auc": 0.9959817088661191
+          },
+          "PhreshPhish": {
+            "samples": 68105,
+            "tn": 32913,
+            "fp": 2233,
+            "fn": 10889,
+            "tp": 22070,
+            "accuracy": 0.807326921665076,
+            "precision": 0.9081183392996749,
+            "recall": 0.669619830698747,
+            "fpr": 0.0635349684174586,
+            "f1": 0.7708427927770598,
+            "roc_auc": 0.9276227053137986
+          }
+        }
+      },
+      "inner_split_seed": 4205,
+      "group_leakage": false,
+      "fold": 5,
+      "elapsed_seconds": 45.461015200002294,
+      "model_sha256": "fa708dc75751cfa0524a7aad16447e4817b4240619fced7a60c915905b855e11"
+    }
+  ],
+  "limitations": [
+    "Features and model architecture were selected in earlier experiments on already studied public data; CV is a retrospective robustness check.",
+    "The reserved test set was inspected previously; it is not a newly untouched independent benchmark.",
+    "Random/grouped CV within development is not a forward-in-time deployment simulation; reserved PhreshPhish dates remain later.",
+    "A single estimator seed (42) is fixed across folds; fold variability is not a multi-seed variability estimate.",
+    "The 2019 Tranco snapshot and existing feature cache are unchanged; no target URLs or HTML are accessed.",
+    "The <=5% FPR constraint is calibrated on inner data only; outer/test FPR can exceed it.",
+    "Korean records are too small and imbalanced for deployment claims. Scores are not calibrated probabilities.",
+    "No app/GPU serving model is replaced by this experiment."
+  ],
+  "summary": {
+    "fold_mean_std": {
+      "f1": {
+        "mean": 0.7556570217429539,
+        "std": 0.07413910240950494
+      },
+      "recall": {
+        "mean": 0.6376244438727275,
+        "std": 0.0937685629451637
+      },
+      "fpr": {
+        "mean": 0.04078165728478757,
+        "std": 0.008937280068702657
+      },
+      "precision": {
+        "mean": 0.936673900619495,
+        "std": 0.014306230531977595
+      },
+      "accuracy": {
+        "mean": 0.8018370688292039,
+        "std": 0.04541896040935674
+      },
+      "roc_auc": {
+        "mean": 0.8850336010470066,
+        "std": 0.08736471414738642
+      }
+    },
+    "by_source": {
+      "Kaggle": {
+        "f1": {
+          "mean": 0.6130867511208924,
+          "std": 0.01621947889305076
+        },
+        "recall": {
+          "mean": 0.4623920987077777,
+          "std": 0.017760152858006813
+        },
+        "fpr": {
+          "mean": 0.04669998608340824,
+          "std": 0.0071329428309459195
+        },
+        "precision": {
+          "mean": 0.9102169512518377,
+          "std": 0.012706591492386492
+        },
+        "accuracy": {
+          "mean": 0.7050707290946046,
+          "std": 0.00927817252294451
+        },
+        "roc_auc": {
+          "mean": 0.8775411004591153,
+          "std": 0.01045994586383064
+        }
+      },
+      "PhiUSIIL": {
+        "f1": {
+          "mean": 0.8787056873136038,
+          "std": 0.07141060344529357
+        },
+        "recall": {
+          "mean": 0.7920802111966906,
+          "std": 0.10836563623730039
+        },
+        "fpr": {
+          "mean": 0.0038333907357901583,
+          "std": 0.0012465556893537552
+        },
+        "precision": {
+          "mean": 0.9953214293142443,
+          "std": 0.001390437515509166
+        },
+        "accuracy": {
+          "mean": 0.892259006307912,
+          "std": 0.055027012464803994
+        },
+        "roc_auc": {
+          "mean": 0.9744737774491383,
+          "std": 0.03201178910226813
+        }
+      },
+      "PhreshPhish": {
+        "f1": {
+          "mean": 0.7525664273176295,
+          "std": 0.10024062496876479
+        },
+        "recall": {
+          "mean": 0.6405067149845189,
+          "std": 0.1252628559686715
+        },
+        "fpr": {
+          "mean": 0.04525098560487264,
+          "std": 0.010828633644145439
+        },
+        "precision": {
+          "mean": 0.9281395913099821,
+          "std": 0.01958508376903962
+        },
+        "accuracy": {
+          "mean": 0.8026732481579106,
+          "std": 0.06017813426006868
+        },
+        "roc_auc": {
+          "mean": 0.8687757793176896,
+          "std": 0.11719478361084028
+        }
+      }
+    },
+    "std_definition": "Sample standard deviation across 5 folds (ddof=1), not a confidence interval"
+  },
+  "oof_pooled": {
+    "samples": 443191,
+    "tn": 217074,
+    "fp": 9229,
+    "fn": 78595,
+    "tp": 138293,
+    "accuracy": 0.8018371311691799,
+    "precision": 0.9374398394815688,
+    "recall": 0.6376240271476522,
+    "fpr": 0.0407816069605794,
+    "f1": 0.7589967344474631,
+    "roc_auc": 0.8845728287435659
+  },
+  "oof_pooled_note": "Aggregate confusion counts at each row's fold-specific cutoff; not the arithmetic mean of fold metrics",
+  "reserved_test_diagnostic": {
+    "threshold": 0.7180114388465882,
+    "fit": {
+      "rows": 344934,
+      "domains": 145219,
+      "source_labels": [
+        {
+          "source": "Kaggle",
+          "label": 0,
+          "n": 19643
+        },
+        {
+          "source": "Kaggle",
+          "label": 1,
+          "n": 21337
+        },
+        {
+          "source": "PhiUSIIL",
+          "label": 0,
+          "n": 20115
+        },
+        {
+          "source": "PhiUSIIL",
+          "label": 1,
+          "n": 22218
+        },
+        {
+          "source": "PhreshPhish",
+          "label": 0,
+          "n": 125352
+        },
+        {
+          "source": "PhreshPhish",
+          "label": 1,
+          "n": 136269
+        }
+      ]
+    },
+    "calibration": {
+      "rows": 98257,
+      "domains": 36305,
+      "source_labels": [
+        {
+          "source": "Kaggle",
+          "label": 0,
+          "n": 5625
+        },
+        {
+          "source": "Kaggle",
+          "label": 1,
+          "n": 4509
+        },
+        {
+          "source": "PhiUSIIL",
+          "label": 0,
+          "n": 5189
+        },
+        {
+          "source": "PhiUSIIL",
+          "label": 1,
+          "n": 4028
+        },
+        {
+          "source": "PhreshPhish",
+          "label": 0,
+          "n": 50379
+        },
+        {
+          "source": "PhreshPhish",
+          "label": 1,
+          "n": 28527
+        }
+      ]
+    },
+    "evaluation": {
+      "rows": 113957,
+      "domains": 71850,
+      "source_labels": [
+        {
+          "source": "Kaggle",
+          "label": 0,
+          "n": 4490
+        },
+        {
+          "source": "Kaggle",
+          "label": 1,
+          "n": 4055
+        },
+        {
+          "source": "PhiUSIIL",
+          "label": 0,
+          "n": 4515
+        },
+        {
+          "source": "PhiUSIIL",
+          "label": 1,
+          "n": 3684
+        },
+        {
+          "source": "PhreshPhish",
+          "label": 0,
+          "n": 59517
+        },
+        {
+          "source": "PhreshPhish",
+          "label": 1,
+          "n": 37696
+        }
+      ]
+    },
+    "calibration_metrics": {
+      "samples": 98257,
+      "tn": 59192,
+      "fp": 2001,
+      "fn": 9750,
+      "tp": 27314,
+      "accuracy": 0.880405467294951,
+      "precision": 0.9317414293024049,
+      "recall": 0.7369415065832075,
+      "fpr": 0.03269981860670338,
+      "f1": 0.822971120384459,
+      "roc_auc": 0.9157181888141248,
+      "by_source": {
+        "Kaggle": {
+          "samples": 10134,
+          "tn": 5344,
+          "fp": 281,
+          "fn": 2144,
+          "tp": 2365,
+          "accuracy": 0.7607065324649694,
+          "precision": 0.8938019652305367,
+          "recall": 0.5245065424706143,
+          "fpr": 0.04995555555555556,
+          "f1": 0.6610761705101328,
+          "roc_auc": 0.8907266553313127
+        },
+        "PhiUSIIL": {
+          "samples": 9217,
+          "tn": 5167,
+          "fp": 22,
+          "fn": 605,
+          "tp": 3423,
+          "accuracy": 0.9319735271780406,
+          "precision": 0.9936139332365748,
+          "recall": 0.8498013902681232,
+          "fpr": 0.004239737907111196,
+          "f1": 0.916097952629466,
+          "roc_auc": 0.9945571785705878
+        },
+        "PhreshPhish": {
+          "samples": 78906,
+          "tn": 48681,
+          "fp": 1698,
+          "fn": 7001,
+          "tp": 21526,
+          "accuracy": 0.889754898233341,
+          "precision": 0.9268859800206682,
+          "recall": 0.7545833771514705,
+          "fpr": 0.03370451974036801,
+          "f1": 0.8319066298235783,
+          "roc_auc": 0.9055238158780003
+        }
+      }
+    },
+    "metrics": {
+      "samples": 113957,
+      "tn": 65321,
+      "fp": 3201,
+      "fn": 14078,
+      "tp": 31357,
+      "accuracy": 0.8483726317821635,
+      "precision": 0.9073731118698999,
+      "recall": 0.6901507648288764,
+      "fpr": 0.04671492367414845,
+      "f1": 0.783993599439951,
+      "roc_auc": 0.9286976234490851,
+      "by_source": {
+        "Kaggle": {
+          "samples": 8545,
+          "tn": 4287,
+          "fp": 203,
+          "fn": 1886,
+          "tp": 2169,
+          "accuracy": 0.7555295494441193,
+          "precision": 0.9144182124789207,
+          "recall": 0.5348951911220715,
+          "fpr": 0.045211581291759464,
+          "f1": 0.6749649914423526,
+          "roc_auc": 0.9116216609591392
+        },
+        "PhiUSIIL": {
+          "samples": 8199,
+          "tn": 4496,
+          "fp": 19,
+          "fn": 576,
+          "tp": 3108,
+          "accuracy": 0.9274301744115137,
+          "precision": 0.9939238887112248,
+          "recall": 0.8436482084690554,
+          "fpr": 0.004208194905869324,
+          "f1": 0.9126413155190134,
+          "roc_auc": 0.9948033037420204
+        },
+        "PhreshPhish": {
+          "samples": 97213,
+          "tn": 56538,
+          "fp": 2979,
+          "fn": 11616,
+          "tp": 26080,
+          "accuracy": 0.8498657586948247,
+          "precision": 0.8974844282322172,
+          "recall": 0.6918505942275043,
+          "fpr": 0.05005292605474066,
+          "f1": 0.781364691783387,
+          "roc_auc": 0.9226875941916753
+        }
+      }
+    },
+    "inner_split_seed": 4300,
+    "group_leakage": false,
+    "model_sha256": "c83ae767c842515a27264c8a2df9ed089eca6ac8de92dfeb77c2d46ab1e44d12",
+    "scope": "Previously studied reserved test, descriptive only; final candidate fits 80% development and calibrates on 20% groups"
+  },
+  "elapsed_seconds": 343.6666817000005
+}

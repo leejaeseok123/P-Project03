@@ -1,0 +1,7 @@
+# Isolated research environment matching the published 2026-12-09 experiment.
+# Do not install these over the running URL/SMS API environment.
+-r requirements-final.txt
+numpy==2.5.5
+pandas==3.1.1
+scikit-learn==1.6.1
+pyarrow==26.0.1

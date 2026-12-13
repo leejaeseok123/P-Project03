@@ -1,0 +1,16 @@
+{
+  "selection_date": "2026-12-08",
+  "scope": "Project submission/demo final selection; not a production validation claim",
+  "selected_model": "enhanced_rank_deep",
+  "model_sha256": "418e2822fd75a0c83b14505004cb17ac491faa4a2916a3cb6800e89fd0b590be",
+  "config_sha256": "fc353ba2e49d9208bea025c96cabc94033d34384deee7bfed5db9c44f10bccc3",
+  "ranking_sha256": "1c13122071f18e8d345407f6fa11ab9efd73f53eb102c4598f41fb84490e8397",
+  "threshold": 0.7581841945648194,
+  "test_cohort": "97,213 previously studied PhreshPhish URLs",
+  "phishing_recall": 0.6599108658743633,
+  "benign_fpr": 0.04143353999697565,
+  "url_tests_passed": 55,
+  "real_model_api_smoke": "passed",
+  "html_mode": "off",
+  "live_gpu_or_app_updated": false
+}

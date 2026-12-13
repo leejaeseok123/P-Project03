@@ -1,172 +1,153 @@
-# URL Phishing Detection
+# URL 피싱 탐지 — 프로젝트 최종 모델
 
-## 1. Overview
-- URL phishing detection using XGBoost
-- Binary classification based on 17 URL-based features
-- Outputs a phishing score and classification result for a given URL
+`POST /internal/url`은 기본적으로 `enhanced_rank_deep`을 사용합니다.
+URL 형식을 정규화한 뒤 46개 특징(주소 구조·도메인/경로 패턴·고정 Tranco 순위)을 XGBoost에 입력합니다.
+모델은 500개 트리, 최대 깊이 7이며 판정 임계값은 `0.7581841945648194`입니다.
+HTML 수집·분석, 프론트·백엔드 변경, 원본 학습 데이터는 이번 변경에 포함하지 않습니다.
 
-## 2. Dataset
-- **PhiUSIIL Phishing URL Dataset** (UCI)
-- **Malicious URLs Dataset** (Kaggle)
-  - Used benign and phishing samples only
-- Removed duplicate and invalid URLs
-- Sampled data by source and class
-- **Total: 119,994 samples**
+## 실행 전 최초 1회
 
-| Split | Samples |
-|---|---:|
-| Train | 86,307 |
-| Validation | 16,896 |
-| Test | 16,791 |
+기존 AI API 가상환경에서 실행합니다. 학습 당시 모델 형식과 도메인 접미사 처리를 맞추려면 다음 URL 전용 버전을 사용합니다.
 
-## 3. Model
-- **Model:** XGBoost Classifier (V2-A)
-- **Input:** URL string
-- **Output:** Phishing score and classification result
-- **Features:** 17 lexical and structural features
-  - URL length, domain length, digit count, special characters, subdomains, HTTPS, etc.
-- **Labels:** Benign (0), Phishing (1)
-- **Threshold:** 0.40
-  - Selected based on the validation F1-score
+```bash
+# pip를 쓰는 환경
+python -m pip install -r llm/url/requirements-final.txt
+# uv 가상환경이면 대신: uv pip install -r llm/url/requirements-final.txt
+python -m llm.url.setup_final_model
+```
 
-## 4. Evaluation Results
+설정 명령은 공식 Tranco 목록 `GVWK`(2019-11-05, 약 23 MB)를 한 번 내려받아 SHA-256을 검증합니다.
+이 파일은 Git에서 제외하며 검증된 파일이 이미 있으면 네트워크 요청 없이 재사용합니다.
+요청을 분석할 때에는 외부 사이트나 DNS·HTML에 접근하지 않습니다.
+Tranco는 인기 순위이며 안전 사이트 보증이나 화이트리스트가 아닙니다.
 
-**V2-A — Test Set (16,791 samples)**
+기존 URL/SMS API를 재시작할 때 사용합니다. 음성 서버의 별도 실행 설정은 유지합니다.
 
-| Metric | Result |
-|---|---:|
-| Precision | 93.96% |
-| Recall | 95.87% |
-| F1-score | **94.90%** |
-| ROC-AUC | 0.9894 |
-| FPR | 5.29% |
+```bash
+python -m uvicorn llm.app:app --host 127.0.0.1 --port 8003
+```
 
-**Performance by Dataset**
+기본 최종 모델에는 별도 환경변수 설정이 필요하지 않습니다. 기존 `URL_MODEL_PATH`가 설정돼 있다면 해당 경로가 우선하므로 해제합니다.
 
-| Dataset | Recall | FPR |
+## API 및 복구
+
+요청·최상위 응답 형식은 기존과 같습니다.
+
+```json
+{"id":"url-test","url":"https://www.google.com/"}
+```
+
+응답의 `details`에는 기존 필드와 함께 `model_version`, `preprocessing_version`, `decision_threshold`가 들어갑니다.
+점수는 보정된 피싱 확률이 아니며, 실제 판정은 설정된 임계값을 사용합니다.
+구글·네이버·example.com의 루트 주소는 끝의 `/` 유무와 관계없이 같은 점수로 판정합니다.
+
+기존 V2로 복구하려면 `URL_MODEL_PATH`를 해제하고 `URL_MODEL_VERSION=v2`로 API를 재시작합니다.
+`URL_MODEL_VERSION=final` 또는 환경변수 미설정이면 최종 모델을 사용합니다.
+
+## 평가 결과와 범위
+
+동일한 공개 PhreshPhish 평가 자료 97,213건 기준입니다.
+
+| 모델 | 피싱 탐지율 | 정상 사이트 오탐률 | F1 |
+|---|---:|---:|---:|
+| 이전 후보(17개 특징) | 56.23% | 4.27% | 69.00% |
+| 최종 선정 모델 | 65.99% | 4.14% | 76.50% |
+
+피싱 37,696건 중 24,876건을 탐지해 이전보다 3,681건을 더 탐지했습니다. 12,820건은 놓쳤습니다.
+모델·임계값은 출처별 정상 오탐률을 검증 자료에서 5% 이하로 제한한 뒤 탐지율을 비교해 선택했습니다.
+학습 386,171건 / 검증 57,020건 / 평가 113,957건으로 도메인과 사용 가능한 페이지 해시를 분리했습니다.
+추가 Phresh 자료의 학습·검증 날짜는 2025-09-08까지, 평가 날짜는 2025-09-09~12-16입니다.
+
+이 공개 평가셋은 이전 실험에서 이미 확인했으므로 독립적인 최종 실서비스 평가를 의미하지 않습니다.
+한국어 평가 자료는 정상 7건·피싱 118건뿐이므로 한국어 실사용 성능을 확정하지 않습니다.
+별도로 학습·평가 도메인과 겹치지 않는 OpenPhish 양성 피드 86건에서는 56건을 탐지했습니다(이전 47건).
+양성 목록만 있는 진단이므로 이 결과에서 정상 오탐률이나 전체 정확도를 추정하지 않습니다.
+
+- [최종 선정 기록 및 자산 체크섬](evaluation/final_selection.json)
+- [모든 특징·모델 조합의 평가와 한계](evaluation/enhanced_features.json)
+- [별도 양성 피드 진단](evaluation/external_openphish_diagnostic.json)
+
+위 기록은 원본 실험의 동결된 코드·모델 해시를 보관합니다. 이번 브랜치는 최종 실행에 필요한 파일만 추렸습니다.
+원본 학습 CSV, HTML 원문, 다른 실험 모델과 학습 스크립트는 포함하지 않습니다.
+
+## 파일 구성
+
+- `model_runtime.py`: 최종 모델 기본 선택, 설정·특징·순위 체크섬 검증, V2 복구
+- `url_features_v3.py`, `url_features_v4.py`: 정규화와 최종 URL 특징 추출
+- `reputation.py`: 고정 순위 로딩; 순위가 없으면 미확인 값으로 처리
+- `setup_final_model.py`: 최초 1회 공식 순위 자료 설치
+- `models/final/`: 선정된 모델과 설정
+- `models/reputation/snapshot.json`: 순위 자료 출처·날짜·체크섬
+- `models/v2/`, `predict_url_v2.py`: 기존 V2 복구용 자산
+- `tests/test_url_*.py`: 이번 브랜치의 실행·정규화·모델 전환·API 검사
+
+```bash
+python -m unittest discover -s tests -p 'test_url_*.py' -v
+```
+
+실제 모델 API 검사는 최초 설정 완료 후 실행됩니다. 초기 설정이 없으면 해당 통합 검사만 사유를 표시하고 건너뜁니다.
+API 검사는 기존 공용 앱의 URL 경로를 사용하며 SMS 모델의 성능은 이번 검사 범위가 아닙니다.
+
+출처: [Tranco GVWK](https://tranco-list.eu/list/GVWK),
+[PhreshPhish](https://huggingface.co/datasets/phreshphish/phreshphish) (CC-BY-4.0, Dalton et al.).
+
+## 추가 그룹 교차검증 — 2026-12-09
+
+현재 모델과 임계값은 유지한 채, 고정된 46개 특징·XGBoost 500개 트리·깊이 7·seed 42로
+개발 자료 443,191건을 5-fold 평가했습니다. 출처/정답 비율을 고려한 그룹 분할이며,
+같은 도메인·페이지 해시·정규화 URL 해시로 이어지는 자료는 한 그룹에 둡니다.
+각 바깥 학습 fold 안의 20% 그룹을 임계값 검증에 사용하고, 나머지 그룹으로 학습합니다.
+출처/정답별 학습 가중치는 학습 부분만으로 계산합니다. 바깥 검증 fold와 기존 테스트
+113,957건은 학습·임계값 선택에서 제외했습니다.
+
+| 지표 | 5-fold 평균 | 표본 표준편차(ddof=1) |
 |---|---:|---:|
-| PhiUSIIL | 98.83% | 0.15% |
-| Kaggle | 93.18% | 10.43% |
+| F1 | 75.57% | 7.41%p |
+| 피싱 탐지율 | 63.76% | 9.38%p |
+| 정상 오탐률 | 4.08% | 0.89%p |
 
-- Observed poor external performance with the initial single-dataset model
-- Trained V2-A using samples from both datasets
-- Performance still varies by data source
-- Further evaluation on an independent external dataset is needed
+이는 fold의 산술평균이며, 전체 OOF 예측의 혼동행렬을 합산한 F1 75.90%와 다릅니다.
+F1은 62.54~80.61%로 변동했고, 한 fold의 오탐률은 5.57%였습니다. 내부 검증의 5% 제한은
+새 fold에서 보장되는 운영 상한이 아닙니다. 단일 모델 seed를 유지했으므로 여러 seed의 변동성
+평가는 아니며, 표준편차를 신뢰구간으로 해석하지 않습니다.
 
-## 5. Local Model Usage
+별도 실험 후보는 개발 그룹 80%의 344,934건으로 학습하고, 나머지 그룹의 98,257건으로
+임계값 0.71801144를 골랐습니다. 기존 테스트의 F1 78.40% / 탐지율 69.02% / 오탐률 4.67%는
+위 교차검증 평균과 별도입니다. 현재 모델은 전체 테스트 기준 76.78% / 65.93% / 3.85%이며,
+새 후보는 오탐도 늘었습니다. 새 후보·fold 모델은 배포하지 않았고 이 브랜치에도 포함하지 않습니다.
 
-**Install dependencies**
+특징과 모델 설정은 과거 실험에서 고른 상태를 고정했습니다. 이번 결과는 전체 모델 선택에 대한
+중첩 CV나 처음 보는 자료의 독립 최종 평가가 아닌, 기존 공개 자료에서의 추가 안정성 검사입니다.
+고정된 2019년 순위와 적고 불균형한 한국어 자료의 한계도 남아 있습니다.
 
-```bash
-pip install xgboost pandas tldextract
+- [fold별·출처별 결과와 실행 환경/코드 해시](evaluation/group_cv_20261209.json)
+- [저장된 예측 재계산 및 분할·체크섬 감사](evaluation/group_cv_20261209_audit.json)
+- 누수·임계값 검사 5개 통과. 감사는 OOF 각 행의 1회 평가, 그룹 분리, 혼동행렬·평균·표준편차와 기존 모델 체크섬을 확인했습니다.
+- `cross_validate.py`가 `train_normalization.py`와 `train_recent_urls.py`의 고정 공통 함수를 사용합니다.
+
+### 재실행 조건
+
+연구용 가상환경을 별도로 사용합니다. `requirements-cross-validation.txt`는 실험 버전을 고정하므로
+운영 URL/SMS 가상환경에 덮어 설치하지 않습니다. 다음 입력은 기존 연구 폴더에서 준비해야 하며,
+대용량 캐시·원본 데이터·실험 가중치는 Git에 포함하지 않습니다.
+
+```text
+data/url_html/enhanced_feature_cache/features.npz
+data/url_html/enhanced_feature_cache/metadata.parquet
+data/url_html/enhanced_feature_cache/manifest.json
+data/url_html/phreshphish/eval.jsonl  # 기존에 살펴본 도메인 제외용 메타데이터
 ```
 
-**Run from the project root**
+캐시 체크섬과 기존 분할 규모가 다르면 중단합니다. 새 실험에서는 모델 파일을 보존할 수 있도록
+아티팩트 폴더와 보고서 경로를 모두 새 이름으로 지정합니다.
 
-```bash
-python -m llm.url.predict_url_v2
+```powershell
+py -3.12 -m venv .venv-cv
+.\.venv-cv\Scripts\python.exe -m pip install -r llm/url/requirements-cross-validation.txt
+.\.venv-cv\Scripts\python.exe -m unittest discover -s tests -p test_url_cross_validation.py -v
+.\.venv-cv\Scripts\python.exe -m llm.url.cross_validate --artifacts data/url_html/group_cv_local --output llm/url/evaluation/group_cv_local.json --plan-only
+.\.venv-cv\Scripts\python.exe -m llm.url.cross_validate --artifacts data/url_html/group_cv_local --output llm/url/evaluation/group_cv_local.json
 ```
 
-**Python example**
-
-```python
-from llm.url.predict_url_v2 import predict_url
-
-result = predict_url("https://www.google.com")
-print(result)
-```
-
-**Output fields**
-- `url`: Input URL
-- `phishing_score`: XGBoost phishing class score
-- `threshold`: Classification threshold
-- `is_suspicious`: Phishing detection result (True/False)
-- `risk_level`: LOW / SUSPICIOUS
-
-## 6. File Structure
-
-| File | Description |
-|---|---|
-| `url_features_v2.py` | URL feature extraction |
-| `predict_url_v2.py` | Model loading and inference |
-| `service.py` | API response formatting, risk levels, and rule-based explanations |
-| `models/v2/V2_A_All.json` | Trained XGBoost model |
-| `models/v2/V2_A_All_config.json` | Feature list and classification threshold |
-
-## 7. Limitations
-- Uses only lexical and structural URL features
-- No live website inspection or blacklist lookup
-- False positive rates vary across datasets
-- A low phishing score does not guarantee that a URL is safe
-
-## 8. API Usage
-
-The shared FastAPI server exposes URL analysis at `POST /internal/url`.
-`llm/app.py` receives the request, `llm/schemas.py` validates it, and `llm/url/service.py` calls the existing model and formats the response.
-
-**Start the server**
-
-Run from the project root using Python 3.12 or 3.13:
-
-```bash
-uv sync
-uv run uvicorn llm.app:app --host 127.0.0.1 --port 8001
-```
-
-This starts the shared URL and SMS server. Install the full project dependencies for API use; the minimal packages in Section 5 cover only local URL inference.
-
-**Health check**
-
-```bash
-curl http://127.0.0.1:8001/health
-```
-
-Returns `{"status":"ok"}` when the server responds.
-
-**Analyze a URL**
-
-```bash
-curl -X POST http://127.0.0.1:8001/internal/url \
-  -H "Content-Type: application/json" \
-  -d '{"id":"url-001","url":"https://example.com"}'
-```
-
-`id` must be a non-empty string. `url` must be a string between 1 and 8,192 characters.
-
-**Response fields**
-
-The API uses the common response schema shared with SMS analysis. It differs from the direct Python output in Section 5.
-
-| Field | Description |
-|---|---|
-| `id` | Request ID returned unchanged |
-| `risk_level` | `low`, `medium`, or `high` |
-| `score` | XGBoost phishing prediction score (0–1) |
-| `summary` | Korean summary based on the risk level |
-| `reasons` | Rule-based explanations in Korean; empty for `low` risk |
-| `details.domain` | Hostname extracted from the URL |
-| `details.blacklisted` | Always `null`; no blacklist lookup is performed |
-| `details.suspicious_features` | URL characteristics matched by the explanation rules |
-
-Risk levels use the threshold in `models/v2/V2_A_All_config.json` (approximately 0.40):
-
-- `high`: score >= `max(0.8, threshold)`
-- `medium`: score >= `threshold` and below the `high` cutoff
-- `low`: score < `threshold`
-
-Explanations use rules such as an IP-address host, missing HTTPS, excessive subdomains, or a long URL. They are separate from the model's score.
-
-**Errors**
-
-- HTTP 422: missing fields, invalid field types, or length limit violations
-- HTTP 400: a `ValueError` raised by URL analysis, including whitespace-only input; response format is `{"error":"..."}`
-
-Interactive API documentation is available at `http://127.0.0.1:8001/docs`.
-
-**Integration tests**
-
-The shared API test suite includes a real-model URL request and a health check:
-
-```bash
-uv run python -m unittest discover -s tests -p "test_sms_api.py" -v
-```
+`.gitattributes`는 실험 소스의 LF와 원본 보고서 바이트를 보존해 감사 체크섬이 checkout 방식에 따라
+달라지지 않도록 합니다. 과거 보고서에 기록된 `not_deployed` 등의 상태는 해당 실험 시점의 기록입니다.

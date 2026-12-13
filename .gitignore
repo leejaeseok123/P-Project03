@@ -181,6 +181,13 @@ cython_debug/
 
 /backend/api_server/tests/
 
+# Downloaded historical ranking; setup_final_model verifies the pinned checksum.
+/llm/url/models/reputation/*.csv
+/llm/url/models/reputation/*.download
+
+# Offline CV inputs, experimental models and isolated research environment.
+/data/url_html/
+/.venv-cv/
 # Mobile dependencies and generated Expo files
 /frontend/mobile/node_modules/
 /frontend/mobile/.expo/
