@@ -150,12 +150,12 @@ def external_diagnostic(dataset, known_domains, predictors):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
-    parser.add_argument("--output", type=Path, default=ROOT / "llm/url/evaluation/normalization_experiment.json")
+    parser.add_argument("--output", type=Path, default=ROOT / "models/url/evaluation/normalization_experiment.json")
     parser.add_argument("--artifacts", type=Path, default=ROOT / "data/url_html/normalization_experiment")
     parser.add_argument("--external-metadata", type=Path)
     args = parser.parse_args()
     started = time.perf_counter()
-    audit = json.loads((ROOT / "llm/url/evaluation/v2_training_archive_audit.json").read_text(encoding="utf-8"))
+    audit = json.loads((ROOT / "models/url/evaluation/v2_training_archive_audit.json").read_text(encoding="utf-8"))
     archive_hash = digest(args.archive)
     if archive_hash != audit["archive_sha256"]:
         raise ValueError("Training archive differs from the audited original")

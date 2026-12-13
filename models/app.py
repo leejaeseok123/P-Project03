@@ -1,11 +1,11 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from llm.schemas import AnalysisResponse, SMSAnalysisRequest, URLAnalysisRequest
-from llm.sms.sms_service import analyze_sms
-from llm.url.service import analyze_url
-from llm.voice.server import VoiceService, create_router
-from llm.voice.risk_proxy import router as risk_router
+from models.schemas import AnalysisResponse, SMSAnalysisRequest, URLAnalysisRequest
+from models.sms.sms_service import analyze_sms
+from models.url.service import analyze_url
+from models.voice_stt.server import VoiceService, create_router
+from models.voice.risk_proxy import router as risk_router
 
 
 app = FastAPI(title="P-Project03 AI Server", version="0.1.0")

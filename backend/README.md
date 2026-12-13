@@ -9,7 +9,7 @@ backend/
     └── url/
 ```
 
-루트의 기존 공용 환경을 사용하며 프로젝트 루트에서 실행합니다.
+프로젝트 루트에서 실행합니다.
 
 ```bash
 .venv/bin/python -m backend.api_server.main --reload
@@ -42,22 +42,3 @@ backend/
 Swagger: http://127.0.0.1:8000/docs
 
 엔드포인트별 호출 방법과 응답 예시는 [REST API 호출 가이드](api_server/API.md)를 참고하세요.
-
-일반 모드에서는 분석 요청 접수·파일 저장·결과 및 이력 조회를 제공합니다.
-Set `AI_SERVER_URL` to enable URL/SMS analysis through the AI server.
-Requests return HTTP 202 first; the background task saves the result as `completed` or the error as `failed`.
-Without this setting, URL/SMS requests stay `pending`.
-음성은 AI 서버 주소와 관계없이 로컬 `backend/services/voice/analyzer.py`의
-`analyze_voice(file_path, content_type)`를 호출하고 결과를 DB에 저장합니다.
-일반 모드에서는 실제 faster-whisper STT와 고정 A.X 모델을 실행합니다. STT 환경 설치가 필요합니다.
-호출·반환 형식은 [음성 분석 연결](api_server/VOICE_INTEGRATION.md)을 참고하세요.
-See [AI server integration](api_server/AI_INTEGRATION.md) for environment setup and end-to-end testing.
-
-기본 DB는 `api_server/storage/backend.db`의 SQLite입니다.
-`api_server/.env`의 `DATABASE_URL`로 PostgreSQL 연결을 지정할 수 있고,
-`UPLOAD_DIR`, `MAX_UPLOAD_BYTES`로 업로드 위치·크기 제한을 설정합니다.
-API 계약은 [docs/SPEC.md](../docs/SPEC.md)를 참고하세요.
-
-```bash
-python -m pytest backend/test -q
-```

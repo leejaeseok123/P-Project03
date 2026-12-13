@@ -1,37 +1,48 @@
-# 제출용 음성 판별 모델
+# A.X 기반 음성 피싱 탐지
 
-서비스 모델은 `voice-learned-early-dual-v1`로 고정합니다. LLM과 신규 인코더 파인튜닝 후보는 적용하지 않습니다.
+[STT](../voice_stt/README.md)가 전사한 텍스트를 입력받아 피싱 위험을 판정한다.
 
-```text
-models/voice/
-  encoder.py              공개 A.X 고정 인코더
-  final_model.py          기존 선형 head·과거 top-3 집계
-  learned_early_model.py  조기 head 결합
-  staged_model.py         무경보·주의·비상 상태
-  early_actions.py        기존 행동 규칙 (해시 고정)
-  text.py                 문장 분리·정규화
-  artifacts/submission_v1/  제출 head·정책·해시 목록
-  tests/                  서비스 회귀 테스트
-  experiments/            로컬 학습·실험 보관 (Git 제외)
-```
+## 모델 구성
 
-음성 STT와 API 연결은 `backend/services/voice/analyzer.py`가 담당합니다.
-A.X 공개 가중치는 최초 실행 시 다운로드하며, raw data와 실험 결과는 서비스 실행에 필요하지 않습니다.
+**고정 A.X 인코더 + 분류 헤드·행동 규칙**으로 무경보·주의·비상을 판정한다. 과거 문장의 상위 점수와 조기 탐지 헤드를 결합하고, 정상 구간·인사 발화를 보조 학습에 활용하였다.
 
-```python
-from models.voice.learned_early_model import LearnedEarlyVoiceModel
-model = LearnedEarlyVoiceModel(mode="dual")
-call = model.new_call()
-result = call.push("문자 메시지로 보낸 파일을 설치해 주세요.")
-print(result["alert_label"], result["score"])
-```
+### 탐지 성능
+
+텍스트 기반 테스트 통화 355건(피싱 153건, 정상 202건)에 대한 분류 결과다. STT 오류를 포함한 음성 종단 성능은 별도로 검증해야 한다.
+
+| 항목 | TF-IDF + LR | A.X 기반: 주의 이상 | A.X 기반: 비상 |
+|---|---:|---:|---:|
+| TP / FN | 153 / 0 | 150 / 3 | 150 / 3 |
+| FP / TN | 99 / 103 | 36 / 166 | 19 / 183 |
+| 정밀도 | 60.71% | 80.65% | 88.76% |
+| 재현율 | 100.00% | 98.04% | 98.04% |
+| F1 | 75.56% | 88.50% | 93.17% |
+| 오탐률 | 49.01% | 17.82% | 9.41% |
+
+비상 기준 정상 오탐은 99건에서 19건으로 줄었으나, 피싱 3건을 놓쳤다.
+
+### LLM 결합 실험
+
+Qwen3.5 4B 점수를 `(1−α) × A.X + α × LLM`으로 결합하였다.
+
+| α | 재현율 | 정밀도 | F1 | 정상 오탐 |
+|---|---:|---:|---:|---:|
+| 0 (기존 A.X) | 98.04% | 88.76% | 93.17% | 19건 |
+| 0.1 | 98.04% | 89.82% | 93.75% | 17건 |
+| 0.25 | 96.73% | 84.57% | 90.24% | 27건 |
+| 0.5 | 96.73% | 77.89% | 86.30% | 42건 |
+
+검증 데이터에서는 α=0이 선택되었다. 비캐시 LLM 요청은 중앙값 3.88초, 95백분위수 6.07초가 소요됐고, 응답 검증 실패·정보 부족도 발생하여 **최종 서비스에는 LLM을 적용하지 않았다.** 테스트 결과로 선택을 변경하지 않았다.
+
+## 한계
+
+정상 상담의 경찰·신분증 안내에서도 오탐이 남아 있다. 실제 위험 시작 시점의 정답이 없어 피해 전 탐지 여부는 검증하지 못했다. 독립 데이터, STT 오류를 포함한 음성 종단 성능, 경고 표시까지의 지연은 추가 검증이 필요하다.
+
+## 실행
 
 ```bash
-.venv/bin/python -m pytest backend/test models/voice/tests -q
+VOICE_MODEL_DEVICE=cuda python -m uvicorn models.voice.risk_app:app --host 127.0.0.1 --port 8005
 ```
 
-`tests/`에는 서비스 테스트·과거 실험 테스트·실험 보고서를 로컬 보관하며 Git에서 제외합니다.
-실험 보고서 경로는 `tests/reports/`입니다.
-실험 스크립트의 옛 실행 명령·데이터 경로는 제출 실행 경로가 아닙니다.
-
-[설치·API 호출](../../backend/api_server/VOICE_INTEGRATION.md)
+모델 의존성은 `requirements.txt`, 위험도 API 추가 의존성은 `requirements-risk.txt`를 사용한다.
+[백엔드 연동](../../backend/api_server/docs/VOICE_INTEGRATION.md)

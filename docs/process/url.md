@@ -86,7 +86,7 @@ F1은 fold별 **62.54~80.61%**로 차이가 컸고, 한 fold의 오탐률은 **5
 
 ## 참고 자료
 
-- [실행 방법 및 상세 설명](../llm/url/README.md)
-- [후보별 평가 기록](../llm/url/evaluation/enhanced_features.json) · [별도 피드 확인 결과](../llm/url/evaluation/external_openphish_diagnostic.json)
-- [교차검증 상세 결과](../llm/url/evaluation/group_cv_20261209.json) · [예측값·분할·체크섬 감사](../llm/url/evaluation/group_cv_20261209_audit.json)
+- [실행 방법 및 상세 설명](../models/url/README.md)
+- [후보별 평가 기록](../models/url/evaluation/enhanced_features.json) · [별도 피드 확인 결과](../models/url/evaluation/external_openphish_diagnostic.json)
+- [교차검증 상세 결과](../models/url/evaluation/group_cv_20261209.json) · [예측값·분할·체크섬 감사](../models/url/evaluation/group_cv_20261209_audit.json)
 - [PhreshPhish 데이터셋](https://huggingface.co/datasets/phreshphish/phreshphish) · [Tranco GVWK](https://tranco-list.eu/list/GVWK)

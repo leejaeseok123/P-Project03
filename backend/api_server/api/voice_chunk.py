@@ -11,7 +11,7 @@
                          ④ 그사이 도착한 전사 문장을 {"text": ...} 로 돌려줌
                          ⑤ is_last=true 이면 stop 을 보내고 남은 문장까지 받은 뒤 연결 종료
 
-음성 서버 규칙: llm/voice/README.md 의 "WebSocket protocol v1" (feature/voice-api)
+음성 서버 규칙: models/voice_stt/README.md 의 "WebSocket protocol v1" (feature/voice-api)
 음성 서버 주소: 환경변수 VOICE_WS_URL (없으면 AI_SERVER_URL 의 http→ws + /internal/voice/stream)
 앱 쪽 규칙: frontend/mobile/src/api/voiceChunk.ts 맨 위 주석
 """

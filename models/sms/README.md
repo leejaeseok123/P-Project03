@@ -42,7 +42,7 @@ Loading with a different scikit-learn version fails at startup instead of failin
 
 ```bash
 uv sync
-uv run uvicorn llm.app:app --host 127.0.0.1 --port 8001
+uv run uvicorn models.app:app --host 127.0.0.1 --port 8001
 ```
 
 Send a JSON request from the backend to `POST /internal/sms`. Example with a Korean SMS:

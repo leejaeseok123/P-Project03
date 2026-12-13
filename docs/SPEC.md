@@ -8,8 +8,9 @@ P-Project03/
 ├── backend/
 │   ├── api_server/    # FastAPI REST API 서버
 │   └── services/      # AI 모델·추론 코드
-├── llm/               # AI 모델 연구·개발
-│   ├── voice/         # 보이스피싱 분석
+├── models/            # AI 모델·추론 서비스·연구 코드
+│   ├── voice_stt/     # 음성 전사 (Qwen3-ASR)
+│   ├── voice/         # 텍스트 피싱 판별 (A.X)
 │   ├── sms/           # 스미싱 분석
 │   └── url/           # 피싱 URL 분석
 ├── data/

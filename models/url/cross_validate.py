@@ -134,7 +134,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, default=ROOT / "data/url_html/enhanced_feature_cache")
     parser.add_argument("--artifacts", type=Path, default=ROOT / "data/url_html/group_cv_20261209")
-    parser.add_argument("--output", type=Path, default=ROOT / "llm/url/evaluation/group_cv_20261209.json")
+    parser.add_argument("--output", type=Path, default=ROOT / "models/url/evaluation/group_cv_20261209.json")
     parser.add_argument("--plan-only", action="store_true")
     args = parser.parse_args()
     if args.output.exists() and not args.plan_only:
@@ -142,7 +142,7 @@ def main():
     started = time.perf_counter()
     print("Verifying frozen feature cache and reconstructing original cohorts", flush=True)
     cache = json.loads((args.cache / "manifest.json").read_text(encoding="utf-8"))
-    previous_path = ROOT / "llm/url/evaluation/enhanced_features.json"
+    previous_path = ROOT / "models/url/evaluation/enhanced_features.json"
     previous = json.loads(previous_path.read_text(encoding="utf-8"))
     if cache != previous["cache"]:
         raise ValueError("Feature cache manifest differs from the frozen experiment")

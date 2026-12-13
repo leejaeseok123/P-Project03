@@ -11,9 +11,9 @@ HTML 수집·분석, 프론트·백엔드 변경, 원본 학습 데이터는 이
 
 ```bash
 # pip를 쓰는 환경
-python -m pip install -r llm/url/requirements-final.txt
-# uv 가상환경이면 대신: uv pip install -r llm/url/requirements-final.txt
-python -m llm.url.setup_final_model
+python -m pip install -r models/url/requirements-final.txt
+# uv 가상환경이면 대신: uv pip install -r models/url/requirements-final.txt
+python -m models.url.setup_final_model
 ```
 
 설정 명령은 공식 Tranco 목록 `GVWK`(2019-11-05, 약 23 MB)를 한 번 내려받아 SHA-256을 검증합니다.
@@ -24,7 +24,7 @@ Tranco는 인기 순위이며 안전 사이트 보증이나 화이트리스트�
 기존 URL/SMS API를 재시작할 때 사용합니다. 음성 서버의 별도 실행 설정은 유지합니다.
 
 ```bash
-python -m uvicorn llm.app:app --host 127.0.0.1 --port 8003
+python -m uvicorn models.app:app --host 127.0.0.1 --port 8003
 ```
 
 기본 최종 모델에는 별도 환경변수 설정이 필요하지 않습니다. 기존 `URL_MODEL_PATH`가 설정돼 있다면 해당 경로가 우선하므로 해제합니다.
@@ -143,10 +143,10 @@ data/url_html/phreshphish/eval.jsonl  # 기존에 살펴본 도메인 제외용 
 
 ```powershell
 py -3.12 -m venv .venv-cv
-.\.venv-cv\Scripts\python.exe -m pip install -r llm/url/requirements-cross-validation.txt
+.\.venv-cv\Scripts\python.exe -m pip install -r models/url/requirements-cross-validation.txt
 .\.venv-cv\Scripts\python.exe -m unittest discover -s tests -p test_url_cross_validation.py -v
-.\.venv-cv\Scripts\python.exe -m llm.url.cross_validate --artifacts data/url_html/group_cv_local --output llm/url/evaluation/group_cv_local.json --plan-only
-.\.venv-cv\Scripts\python.exe -m llm.url.cross_validate --artifacts data/url_html/group_cv_local --output llm/url/evaluation/group_cv_local.json
+.\.venv-cv\Scripts\python.exe -m models.url.cross_validate --artifacts data/url_html/group_cv_local --output models/url/evaluation/group_cv_local.json --plan-only
+.\.venv-cv\Scripts\python.exe -m models.url.cross_validate --artifacts data/url_html/group_cv_local --output models/url/evaluation/group_cv_local.json
 ```
 
 `.gitattributes`는 실험 소스의 LF와 원본 보고서 바이트를 보존해 감사 체크섬이 checkout 방식에 따라

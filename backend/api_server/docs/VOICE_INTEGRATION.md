@@ -96,6 +96,6 @@ GPU 판정 실패는 `risk_error`로 표시하고 전사는 유지합니다. 정
 기존 `analysis`/`finished` 응답을 유지하며, 앱 연결을 위해 `utterances`와 최상위
 `score`/`alert_stage`/`risk_utterance_id`/`analysis_status`도 제공합니다.
 원격 worker가 최초 경보 위치·문장 수를 제공하지 않는 이전 버전이면 해당 추적 필드는 null입니다.
-실행·추가 의존성은 [음성 서버 설명](../../../llm/voice/README.md#submitted-voice-model-integration)을 참고하세요.
+실행·추가 의존성은 [음성 서버 설명](../../../models/voice/README.md#실행)을 참고하세요.
 
 검증: `.venv/bin/python -m pytest backend/test -q`

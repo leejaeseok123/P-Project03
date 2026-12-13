@@ -49,7 +49,7 @@ def _load_candidate(filename):
     if "reputation_file" in config:
         ranking = (path.parent / config["reputation_file"]).resolve()
         if not ranking.is_file():
-            raise RuntimeError("URL ranking snapshot is missing. Run: python -m llm.url.setup_final_model")
+            raise RuntimeError("URL ranking snapshot is missing. Run: python -m models.url.setup_final_model")
         load_ranks(str(ranking), config["reputation_sha256"])
         config["_reputation_path"] = str(ranking)
     return model, config

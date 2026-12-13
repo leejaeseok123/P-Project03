@@ -1,10 +1,10 @@
 # 문자(스미싱) 분류 모델 — 진행 상황
 
-담당: 김도원 · 코드: `llm/sms/` · 상세: `llm/sms/README.md`
+담당: 김도원 · 코드: `models/sms/` · 상세: `models/sms/README.md`
 
 ## 현재 상태
 
-- 서비스 적용 모델: **v2 (TF-IDF 문자 2~4gram + 로지스틱 회귀, 보강 데이터)** — `llm/sms/model/sms_v2_aug.pkl`
+- 서비스 적용 모델: **v2 (TF-IDF 문자 2~4gram + 로지스틱 회귀, 보강 데이터)** — `models/sms/model/sms_v2_aug.pkl`
 - 앱 → 백엔드 `/api/sms` → AI 서버 → 결과 화면까지 연결 완료
 
 ## 데이터

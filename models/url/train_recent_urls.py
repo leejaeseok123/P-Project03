@@ -48,7 +48,7 @@ def structural_matrix(aware):
 
 
 def load_features(archive, directory, manifest):
-    audit = json.loads((ROOT / "llm/url/evaluation/v2_training_archive_audit.json").read_text(encoding="utf-8"))
+    audit = json.loads((ROOT / "models/url/evaluation/v2_training_archive_audit.json").read_text(encoding="utf-8"))
     if digest(archive) != audit["archive_sha256"]:
         raise ValueError("Archive differs from the audited original")
     capacity = sum(v["samples"] for v in audit["splits"].values()) + sum(v["rows"] for v in manifest["shards"])
@@ -181,7 +181,7 @@ def main():
     parser.add_argument("--metadata", type=Path, default=ROOT / "data/url_html/recent_metadata")
     parser.add_argument("--inspected-metadata", type=Path, default=ROOT / "data/url_html/phreshphish/eval.jsonl")
     parser.add_argument("--artifacts", type=Path, default=ROOT / "data/url_html/recent_models")
-    parser.add_argument("--output", type=Path, default=ROOT / "llm/url/evaluation/recent_retraining.json")
+    parser.add_argument("--output", type=Path, default=ROOT / "models/url/evaluation/recent_retraining.json")
     args = parser.parse_args()
     started = time.perf_counter()
     manifest_path = args.metadata / "manifest.json"
