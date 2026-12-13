@@ -19,7 +19,7 @@ import { USE_MOCK, BASE_URL } from "./client";
   - 발화 나누기(0.7초 침묵 / 최대 15초)는 서버가 조각을 이어 붙여서 한다.
 */
 
-// 업로드 사이에 완료된 전사문도 다음 응답까지 기다리므로 전송 간격을 짧게 유지한다.
+// 서버는 업로드 뒤에도 잠깐 응답을 열어 두어 완성된 전사문을 즉시 돌려준다.
 export const CHUNK_MS = 1000;
 
 export const VOICE_STREAM_OPTIONS: AudioStreamOptions = {
@@ -28,7 +28,20 @@ export const VOICE_STREAM_OPTIONS: AudioStreamOptions = {
   encoding: "int16",
 };
 
-export type ChunkResult = { text?: string | null; score?: number };
+export type ChunkResult = {
+  text?: string | null;
+  utterances?: {
+    utterance_id: number;
+    text: string;
+    end_reason?: string | null;
+    metrics?: { inference_ms?: number; queue_ms?: number; segment_to_result_ms?: number; relay_wait_ms?: number };
+  }[];
+  score?: number;
+  alert_stage?: "none" | "caution" | "emergency";
+  risk_utterance_id?: number;
+  risk_error?: string;
+  analysis_status?: "pending" | "completed" | "partial";
+};
 
 export function newSessionId() {
   return `call-${Date.now().toString(36)}`;
@@ -78,6 +91,13 @@ export async function sendVoiceChunk(
     index,
     textChars: result.text?.length ?? 0,
     hasText: Boolean(result.text?.trim()),
+    timings: result.utterances?.map((utterance) => ({
+      id: utterance.utterance_id,
+      endReason: utterance.end_reason,
+      asrMs: utterance.metrics?.inference_ms,
+      asrQueueMs: utterance.metrics?.queue_ms,
+      relayWaitMs: utterance.metrics?.relay_wait_ms,
+    })),
   });
   return result;
 }

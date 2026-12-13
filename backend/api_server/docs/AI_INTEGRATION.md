@@ -93,6 +93,15 @@ Forward both loopback ports through SSH when the AI services run remotely.
 The SMS v2 artifact requires `scikit-learn==1.9.0` in the URL/SMS environment;
 the dedicated transcription environment can retain its existing dependencies.
 
+The live backend requires `websockets>=15` and explicitly disables automatic
+proxy discovery for the SSH-forwarded voice connection. A single reusable risk
+HTTP client is prepared off the event loop during startup and closed at shutdown.
+Chunk responses may wait up to 1.2 seconds for new transcript/risk notifications;
+this wait releases the audio upload lock, so the following chunks keep flowing.
+Transcripts can be returned before their risk classification finishes. Optional
+utterance metrics report ASR inference/queue time, end reason and relay wait time.
+Microphone latency must still be measured separately from synthetic audio replay.
+
 ## Result Handling
 
 - AI responses must contain `id`, `risk_level`, `score`, `summary`, `reasons`, and `details`.

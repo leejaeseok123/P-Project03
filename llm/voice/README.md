@@ -29,9 +29,10 @@ segment reaches the limit (default 15 seconds). Every `transcript` is final for
 that segment; a long sentence may span multiple segments. Clients append them
 in `utterance_id` order rather than replacing the entire conversation.
 
-There is no voice phishing classifier yet. No risk score or safety judgment is
-invented from the transcript. This implementation does not save audio/transcript
-files. Clients print transcripts locally; avoid logging private conversations.
+The ASR endpoint emits transcripts without assigning risk scores. The submitted
+voice classifier can be connected through the integration described below.
+This ASR implementation does not save audio/transcript files. Clients print
+transcripts locally; avoid logging private conversations.
 
 ## GPU server setup
 
@@ -191,7 +192,52 @@ Timeouts are failure/cleanup controls, not a hard real-time guarantee.
 
 The next milestones are a more robust VAD, genuine incremental ASR (the official
 Qwen vLLM streaming API is a different backend), authenticated backend relaying,
-frontend live capture, and a separately evaluated voice-phishing classifier.
+and evaluation of the complete capture-to-warning path.
+
+## Submitted voice model integration
+
+The runtime connects the existing Qwen ASR to the team's frozen
+`voice-learned-early-dual-v1` classifier. Its weights and stage policy are unchanged.
+Start the risk worker in the GPU environment containing PyTorch, Transformers,
+scikit-learn and joblib, with the additional `requirements-risk.txt` packages:
+
+```bash
+VOICE_MODEL_DEVICE=cuda python -m uvicorn llm.voice.risk_app:app --host 127.0.0.1 --port 8005
+```
+
+Startup warms the pinned A.X encoder; the first run downloads its model files.
+Keep the existing ASR on port 8001. The lightweight `llm.app:app` on port 8003
+serves URL/SMS and proxies voice risk/file requests to port 8005. It does not need
+PyTorch. All three services bind to GPU loopback. Only ports 8001 and 8003 need
+the existing SSH forwards to the laptop.
+
+The laptop backend uses the three `VOICE_*_URL` variables in
+`backend/api_server/.env.example`. Set them when using remote voice inference.
+Without `VOICE_RISK_URL`, live chunks use develop's existing local A.X classifier;
+without `VOICE_ANALYSIS_URL`, uploaded files retain the team's local analyzer.
+
+For the laptop backend, set process environment variables explicitly (example):
+
+```powershell
+$env:AI_SERVER_URL = "http://127.0.0.1:8003"
+$env:VOICE_WS_URL = "ws://127.0.0.1:8001/internal/voice/stream"
+$env:VOICE_RISK_URL = "http://127.0.0.1:8003/internal/voice/risk"
+$env:VOICE_ANALYSIS_URL = "http://127.0.0.1:8003/internal/voice/file"
+python -m backend.api_server.main --port 18000
+```
+
+For each finalized transcript, the backend submits session ID, increasing
+utterance ID and text to `POST /internal/voice/risk`. Chunk responses include
+`utterances`, `score`, `alert_stage`, `risk_utterance_id` and `analysis_status`.
+Use `alert_stage` (`none`, `caution`, `emergency`) for warnings: the score is not
+a calibrated probability, and rules can escalate independently. `none` means
+no warning observed, not a safety verdict. New recordings reset session state.
+Failed classification is reported as `risk_error`; missing utterances produce
+`analysis_status=partial`. Stop closes the session, and abandoned state expires.
+
+Uploaded-file analysis reuses Qwen through the existing ASR WebSocket and returns
+the team's stored-result schema. Synthetic-file smoke tests establish connectivity,
+not live microphone accuracy or an end-to-end latency guarantee.
 
 ## Automated checks
 

@@ -5,10 +5,12 @@ from llm.schemas import AnalysisResponse, SMSAnalysisRequest, URLAnalysisRequest
 from llm.sms.sms_service import analyze_sms
 from llm.url.service import analyze_url
 from llm.voice.server import VoiceService, create_router
+from llm.voice.risk_proxy import router as risk_router
 
 
 app = FastAPI(title="P-Project03 AI Server", version="0.1.0")
 app.include_router(create_router(VoiceService()))
+app.include_router(risk_router)
 
 
 @app.exception_handler(ValueError)

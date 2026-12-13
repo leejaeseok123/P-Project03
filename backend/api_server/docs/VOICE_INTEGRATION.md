@@ -67,8 +67,9 @@ curl 'http://127.0.0.1:8000/api/history?type=voice'
 ## 실시간 음성 위험 분석
 
 `POST /api/voice/chunk`는 기존 음성 WebSocket의 확정 전사문을 받으면
-통화별 A.X 판별 상태에 새 문장만 추가합니다. 녹음 중에도 다음 업로드 응답에
-최신 분석 결과가 포함되며, `is_last=true`에서는 남은 전사와 판별 완료를 기다립니다.
+통화별 A.X 판별 상태에 새 문장만 추가합니다. 전사문은 판별 완료 전에 먼저 반환할 수 있고,
+응답을 잠깐 열어 두어 다음 업로드까지 기다리지 않고 전사·판별 결과를 전달합니다.
+그동안 다음 음성 업로드는 계속 진행하며, `is_last=true`에서는 남은 전사와 판별 완료를 기다립니다.
 음성 인식 또는 판별 실패는 502, 종료 대기 시간 초과는 504입니다.
 
 응답은 `{ "text": 새 전사문 또는 null, "analysis": 분석 객체 또는 null, "finished": boolean }`입니다.
@@ -82,5 +83,19 @@ curl 'http://127.0.0.1:8000/api/history?type=voice'
 세션은 백엔드 프로세스 메모리에 있으므로 단일 worker로 실행해야 하며,
 이 경로의 전사·판별 결과는 DB 이력에 저장하지 않습니다.
 녹음 파일 업로드의 `GET /api/result/{id}` 흐름과는 별도입니다.
+
+### GPU 판정 서버를 사용하는 노트북 구성
+
+`VOICE_RISK_URL=http://127.0.0.1:8003/internal/voice/risk`를 셸 환경변수로 지정하면
+로컬 A.X 호출 대신 GPU worker(8005)로 중계합니다. 인코더·head·단계 정책은 그대로입니다.
+URL/SMS API의 8003 포트와 ASR의 8001 포트를 SSH로 연결하며, 8005는 GPU 내부에서만 사용합니다.
+HTTP 클라이언트는 백엔드 시작 시 준비해서 재사용하고, 음성 WebSocket은 자동 프록시 검색을 생략합니다.
+GPU 판정 실패는 `risk_error`로 표시하고 전사는 유지합니다. 정상/안전 결과로 대체하지 않습니다.
+`VOICE_RISK_URL`이 없으면 위의 로컬 A.X 경로와 실패 시 502 동작을 유지합니다.
+
+기존 `analysis`/`finished` 응답을 유지하며, 앱 연결을 위해 `utterances`와 최상위
+`score`/`alert_stage`/`risk_utterance_id`/`analysis_status`도 제공합니다.
+원격 worker가 최초 경보 위치·문장 수를 제공하지 않는 이전 버전이면 해당 추적 필드는 null입니다.
+실행·추가 의존성은 [음성 서버 설명](../../../llm/voice/README.md#submitted-voice-model-integration)을 참고하세요.
 
 검증: `.venv/bin/python -m pytest backend/test -q`

@@ -17,7 +17,7 @@ import { useAudioStream, AudioModule, setAudioModeAsync } from "expo-audio";
 import MicButton from "../components/MicButton";
 import Glass from "../components/Glass";
 import { BackIcon } from "../components/Icons";
-import RiskSignal, { riskLevel } from "../components/RiskSignal";
+import RiskSignal, { riskLevel, type AlertStage } from "../components/RiskSignal";
 import { COLORS } from "../theme";
 import {
   CHUNK_MS,
@@ -55,7 +55,10 @@ export default function Live() {
   const [showTranscript, setShowTranscript] = useState(false);
   const [lastError, setLastError] = useState("");
   const [riskScore, setRiskScore] = useState<number | null>(null);
-  const level = riskLevel(riskScore);
+  const [alertStage, setAlertStage] = useState<AlertStage>();
+  const lastRiskUtterance = useRef(0);
+  const utteranceTexts = useRef(new Map<number, string>());
+  const level = riskLevel(riskScore, alertStage);
   const [pulse] = useState(() => new Animated.Value(1));
   const runningRef = useRef(false); // 정지 버튼을 누르면 false → 반복이 멈춤
   const sessionRef = useRef<string | null>(null);
@@ -152,11 +155,18 @@ export default function Live() {
           sendVoiceChunk(sessionId, myIndex, uri, isLast)
             .then((r) => {
               if (sessionRef.current !== sessionId) return;
-              setLastError("");
+              setLastError(r.risk_error ?? (r.analysis_status === "partial" ? "일부 발화 분석이 누락됐어요. 새 녹음으로 다시 확인해 주세요." : ""));
               setSentCount((c) => c + 1);
               const text = r.text?.trim();
-              if (text) setTranscripts((previous) => [...previous, text]);
-              if (typeof r.score === "number") setRiskScore(r.score);
+              if (r.utterances?.length) {
+                for (const utterance of r.utterances) utteranceTexts.current.set(utterance.utterance_id, utterance.text);
+                setTranscripts([...utteranceTexts.current.entries()].sort(([a], [b]) => a - b).map(([, value]) => value));
+              } else if (text) setTranscripts((previous) => [...previous, text]);
+              if ((r.risk_utterance_id ?? 0) >= lastRiskUtterance.current) {
+                if (typeof r.score === "number") setRiskScore(r.score);
+                if (r.alert_stage) setAlertStage(r.alert_stage);
+                lastRiskUtterance.current = r.risk_utterance_id ?? lastRiskUtterance.current;
+              }
             })
             .catch((e) => {
               if (sessionRef.current !== sessionId) return;
@@ -199,6 +209,9 @@ export default function Live() {
     setShowTranscript(false);
     setLastError("");
     setRiskScore(null);
+    setAlertStage(undefined);
+    lastRiskUtterance.current = 0;
+    utteranceTexts.current.clear();
     const sessionId = newSessionId();
     sessionRef.current = sessionId;
     console.info("[voice] recording started");
@@ -263,7 +276,7 @@ export default function Live() {
           pointerEvents="none"
           style={{ opacity: isRecording || riskScore != null ? 1 : 0 }}
         >
-          <RiskSignal score={riskScore} width={Math.min(204, screenW - 32)} />
+          <RiskSignal score={riskScore} stage={alertStage} width={Math.min(204, screenW - 32)} />
         </View>
 
         {/* ② 안내 */}

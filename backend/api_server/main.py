@@ -1,4 +1,5 @@
 import argparse
+import asyncio
 import logging
 import os
 from contextlib import asynccontextmanager
@@ -20,6 +21,7 @@ from starlette.exceptions import HTTPException
 from backend.api_server.api.analysis import router as analysis_router
 from backend.api_server.api.health import router as health_router
 from backend.api_server.api.voice_chunk import router as voice_router
+from backend.api_server.api.voice_chunk import close_relay, _relays
 from backend.api_server.config import BASE_DIR, Settings
 from backend.api_server.database import Store
 
@@ -29,10 +31,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         store = Store(settings.database_url)
+        risk_client = None
         try:
             store.initialize()
             settings.upload_dir.mkdir(parents=True, exist_ok=True)
             app.state.store = store
+            if settings.mock_mode is None and os.environ.get("VOICE_RISK_URL"):
+                import httpx
+                # Certificate/client initialization can block on Windows. Do it
+                # once before serving requests, away from the event loop.
+                risk_client = await asyncio.to_thread(
+                    httpx.AsyncClient, timeout=60, trust_env=False,
+                )
+            app.state.voice_risk_client = risk_client
             logging.getLogger("uvicorn.error").info(
                 "Mock mode: %s",
                 "disabled"
@@ -41,6 +52,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
             yield
         finally:
+            for session_id in list(_relays):
+                await close_relay(session_id)
+            if risk_client is not None:
+                await risk_client.aclose()
             store.engine.dispose()
 
     app = FastAPI(

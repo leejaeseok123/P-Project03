@@ -1,0 +1,4 @@
+# Install into the existing Qwen ASR environment (Torch/Transformers already present).
+av==16.1.0
+python-multipart>=0.0.20
+joblib>=1.4.0

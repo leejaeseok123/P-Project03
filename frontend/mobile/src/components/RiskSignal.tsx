@@ -4,14 +4,19 @@ import { COLORS } from "../theme";
 
 /*
   실시간 통화 위험도 표시 (작성: 김도원)
-  - 서버 응답의 score(0~1)를 단계로 바꿔서 유리 칸에 보여준다.
-  - 기준은 문자 모델(sms_service.py)과 같게: 0.8 이상 위험, 0.5 이상 주의, 그 아래 안전
-  - score가 아직 없으면 "분석 중"
+  - 실제 모델의 alert_stage(무경보/주의/비상)를 우선해서 표시한다.
+  - score는 보정된 확률이 아니므로 백분율로 표시하지 않는다.
+  - stage가 없는 이전/mock 응답에만 점수 기준을 적용한다.
 */
 
 export type RiskLevel = "pending" | "safe" | "caution" | "danger";
 
-export function riskLevel(score?: number | null): RiskLevel {
+export type AlertStage = "none" | "caution" | "emergency";
+
+export function riskLevel(score?: number | null, stage?: AlertStage): RiskLevel {
+  if (stage === "emergency") return "danger";
+  if (stage === "caution") return "caution";
+  if (stage === "none") return "safe";
   if (score == null || Number.isNaN(score)) return "pending";
   if (score >= 0.8) return "danger";
   if (score >= 0.5) return "caution";
@@ -20,7 +25,7 @@ export function riskLevel(score?: number | null): RiskLevel {
 
 const LABEL: Record<RiskLevel, string> = {
   pending: "위험도 분석 중",
-  safe: "안전",
+  safe: "위험 신호 없음",
   caution: "주의",
   danger: "위험",
 };
@@ -32,16 +37,16 @@ const COLOR: Record<RiskLevel, string> = {
   danger: COLORS.danger,
 };
 
-export default function RiskSignal({ score, width }: { score?: number | null; width?: number }) {
-  const level = riskLevel(score);
+export default function RiskSignal({ score, stage, width }: { score?: number | null; stage?: AlertStage; width?: number }) {
+  const level = riskLevel(score, stage);
   return (
     <Glass kind="pill" width={width} style={styles.row}>
       <View style={[styles.dot, { backgroundColor: COLOR[level] }]} />
       <Text style={[styles.label, level !== "pending" && { color: COLOR[level] }]}>
         {LABEL[level]}
       </Text>
-      {level !== "pending" && (
-        <Text style={styles.score}>{Math.round((score as number) * 100)}%</Text>
+      {(stage === "caution" || stage === "emergency") && (
+        <Text style={styles.score}>{stage === "emergency" ? "2단계" : "1단계"}</Text>
       )}
     </Glass>
   );

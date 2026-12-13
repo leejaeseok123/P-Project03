@@ -1,4 +1,5 @@
 import logging
+import os
 from pathlib import Path
 from typing import Any
 
@@ -38,12 +39,21 @@ def analyze_in_background(
 
     try:
         if kind == "voice":
-            result = ModelAnalysisResponse.model_validate(
-                voice_analyzer.analyze_voice(
-                    Path(payload["path"]),
-                    payload["content_type"],
+            remote_voice = os.environ.get("VOICE_ANALYSIS_URL")
+            if remote_voice:
+                with Path(payload["path"]).open("rb") as audio:
+                    response = httpx.post(remote_voice, data={"id": analysis_id},
+                                          files={"file": (Path(payload["path"]).name, audio, payload["content_type"])},
+                                          timeout=900, trust_env=False)
+                response.raise_for_status()
+                incoming = AIAnalysisResponse.model_validate(response.json())
+                if incoming.id != analysis_id:
+                    raise ValueError("Voice AI response ID does not match request")
+                result = ModelAnalysisResponse.model_validate(incoming.model_dump(exclude={"id"}))
+            else:
+                result = ModelAnalysisResponse.model_validate(
+                    voice_analyzer.analyze_voice(Path(payload["path"]), payload["content_type"])
                 )
-            )
 
         else:
             if kind not in {"url", "sms"} or settings.ai_server_url is None:
