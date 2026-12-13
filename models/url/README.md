@@ -151,3 +151,7 @@ py -3.12 -m venv .venv-cv
 
 `.gitattributes`는 실험 소스의 LF와 원본 보고서 바이트를 보존해 감사 체크섬이 checkout 방식에 따라
 달라지지 않도록 합니다. 과거 보고서에 기록된 `not_deployed` 등의 상태는 해당 실험 시점의 기록입니다.
+
+## URL 분석 코드 흐름
+
+[서비스](service.py)가 입력 주소를 받아 [모델 실행 코드](model_runtime.py)에 전달합니다. [특징 추출 코드](url_features_v4.py)는 주소 구조와 문자 패턴을 수치화하고, [순위 조회 코드](reputation.py)는 로컬 Tranco 자료에서 순위를 찾습니다. 46개 특징으로 XGBoost 점수를 계산한 뒤 서비스에서 위험 단계와 판단 근거를 응답에 담습니다. 이 과정에서 대상 사이트에 접속하지 않습니다.
