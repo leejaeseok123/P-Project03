@@ -10,6 +10,19 @@
 | `models/voice_stt` | 음성 전사 |
 | `models/voice` | A.X 기반 피싱 판별 |
 
+## 코드 읽는 순서
+
+| 기능 | 코드 흐름 |
+|---|---|
+| 문자 | [문자 입력 화면](frontend/mobile/src/app/sms.tsx) → [분석 API](backend/api_server/api/analysis.py) → [AI 호출](backend/api_server/ai_client.py) → [문자 모델](models/sms/sms_service.py) |
+| URL | [URL 입력 화면](frontend/mobile/src/app/url.tsx) → [분석 API](backend/api_server/api/analysis.py) → [URL 서비스](models/url/service.py) → [모델 실행](models/url/model_runtime.py) |
+| 실시간 통화 | [실시간 통화 화면](frontend/mobile/src/app/live.tsx) → [음성 조각 중계](backend/api_server/api/voice_chunk.py) → [음성 전사 서버](models/voice_stt/app.py) → [통화 위험도 분석](models/voice/risk_service.py) |
+
+- **문자**는 글자 패턴을 TF-IDF로 수치화해 로지스틱 회귀로 분류하며, 의심 유형에 해당하는 키워드를 결과에 함께 제공한다.
+- **URL**은 주소 문자열의 구조와 미리 저장한 Tranco 도메인 순위로 특징을 만든다. XGBoost로 점수를 계산하는 동안 대상 사이트에 접속하지 않는다. 학습과 평가 방법은 [URL 모델 README](models/url/README.md)에서 확인할 수 있다.
+- **실시간 통화**는 앱이 보낸 음성을 백엔드에서 WebSocket으로 전사 서버에 중계한다. 확정된 전사문을 먼저 반환하고, A.X 기반 판별 결과가 준비되면 앱의 위험 단계를 갱신한다.
+
+
 ## 실행 준비
 
 Python 3.13, Node.js·npm을 사용한다. 아래 Python 명령은 저장소 루트에서, 각 서버는 별도 터미널에서 실행한다. GPU 모델은 별도 CUDA 환경을 사용한다.
